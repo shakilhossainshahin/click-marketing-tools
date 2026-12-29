@@ -1,7 +1,48 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: var(--font-hind), ui-sans-serif, system-ui, sans-serif;
-  --color-brand: var(--brand-primary, #1d4ed8);
-  --color-brand-dark: var(--brand-secondary, #0f172a);
+/* ---------- Design tokens ----------
+   Every colour comes from CSS variables, so the whole UI re-themes from data:
+   the marketing site uses the platform theme, each agency portal injects its own brand colours. */
+:root {
+  --brand: #2563eb;
+  --brand-2: #7c3aed;
+  --ink: #0b1220;
+  --surface: #ffffff;
+  --muted: #64748b;
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), var(--font-hind), ui-sans-serif, system-ui, sans-serif;
+  --font-bangla: var(--font-hind), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --color-ink: var(--ink);
+  --animate-fade-up: fade-up 0.7s ease-out both;
+  --animate-float: float 6s ease-in-out infinite;
+  @keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+}
+
+html { scroll-behavior: smooth; }
+body { color: var(--ink); background: var(--surface); }
+[lang="bn"] { font-family: var(--font-bangla); }
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+  .eyebrow { @apply inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold tracking-wide; background: color-mix(in oklab, var(--brand) 10%, white); color: var(--brand); }
+  .btn, .btn-primary, .btn-ghost, .btn-light { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2; }
+  .btn-primary { @apply text-white shadow-lg hover:-translate-y-0.5; background-image: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: 0 10px 30px -10px color-mix(in oklab, var(--brand) 70%, transparent); }
+  .btn-ghost { @apply border border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50; }
+  .btn-light { @apply border border-white/15 bg-white/10 text-white backdrop-blur hover:bg-white/20; }
+  .card { @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.12)]; }
+  .card-hover { @apply transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-20px_rgba(15,23,42,0.25)]; }
+  .section { @apply py-20 sm:py-28; }
+  .section-title { @apply text-3xl font-bold tracking-tight sm:text-4xl; }
+  .section-sub { @apply mt-4 text-lg text-slate-600; }
+  .text-gradient { background-image: linear-gradient(120deg, var(--brand), var(--brand-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .bg-brand-soft { background: color-mix(in oklab, var(--brand) 9%, white); }
+  .bg-brand-2-soft { background: color-mix(in oklab, var(--brand-2) 9%, white); }
+  .ring-brand-soft { box-shadow: 0 0 0 6px color-mix(in oklab, var(--brand) 14%, transparent); }
+  .grid-bg { background-image: linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(ellipse at 50% 30%, black 40%, transparent 75%); }
+  .glow { background: radial-gradient(600px circle at 20% 10%, color-mix(in oklab, var(--brand) 55%, transparent), transparent 60%), radial-gradient(500px circle at 85% 30%, color-mix(in oklab, var(--brand-2) 45%, transparent), transparent 60%); }
 }

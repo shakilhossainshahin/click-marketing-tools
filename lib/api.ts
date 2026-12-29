@@ -32,7 +32,9 @@ async function baseUrl(): Promise<string> {
   if (process.env.NODE_ENV === "development") return "http://127.0.0.1:8000";
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host");
-  if (host && !host.startsWith("localhost") && !host.startsWith("127.0.0.1")) {
+  const hostname = (host ?? "").split(":")[0];
+  const local = !hostname || hostname === "localhost" || hostname.endsWith(".localhost") || hostname === "127.0.0.1";
+  if (host && !local) {
     return `${h.get("x-forwarded-proto") ?? "https"}://${host}`;
   }
   return process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://127.0.0.1:8000";

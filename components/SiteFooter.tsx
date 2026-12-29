@@ -1,0 +1,42 @@
+import Link from "next/link";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { Logo } from "@/components/Logo";
+import type { Messages } from "@/lib/i18n";
+
+export function SiteFooter({ locale, t }: { locale: string; t: Messages }) {
+  const f = t.footer;
+  const cols = [
+    { title: f.product, links: [[t.nav.features, `/${locale}#features`], [t.nav.pricing, `/${locale}/pricing`], [t.nav.how, `/${locale}#how`], [t.nav.faq, `/${locale}#faq`]] },
+    { title: f.company, links: [[f.links.about, `/${locale}#`], [f.links.contact, `/${locale}#`], [f.links.help, `/${locale}#`]] },
+    { title: f.legal, links: [[f.links.terms, `/${locale}#`], [f.links.privacy, `/${locale}#`], [f.links.refunds, `/${locale}#`], [f.links.aup, `/${locale}#`]] },
+  ];
+  return (
+    <footer className="bg-ink text-slate-400">
+      <div className="container-x grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div>
+          <Logo light />
+          <p className="mt-5 max-w-sm text-sm leading-relaxed">{f.about}</p>
+          <ul className="mt-6 space-y-2.5 text-sm">
+            <li className="flex items-center gap-2.5"><MapPin className="h-4 w-4 text-slate-500" />Dhaka, Bangladesh</li>
+            <li className="flex items-center gap-2.5"><Mail className="h-4 w-4 text-slate-500" />hello@clickmarketingtools.com</li>
+            <li className="flex items-center gap-2.5"><Phone className="h-4 w-4 text-slate-500" />+880 1XXX-XXXXXX</li>
+          </ul>
+        </div>
+        {cols.map((c) => (
+          <div key={c.title}>
+            <h4 className="text-sm font-semibold text-white">{c.title}</h4>
+            <ul className="mt-4 space-y-3 text-sm">
+              {c.links.map(([label, href]) => <li key={label}><Link href={href} className="transition hover:text-white">{label}</Link></li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="border-t border-white/10">
+        <div className="container-x flex flex-col items-center justify-between gap-3 py-6 text-xs sm:flex-row">
+          <p>© {new Date().getFullYear()} {t.brand}. {f.rights}</p>
+          <p>{f.made} 🇧🇩</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
