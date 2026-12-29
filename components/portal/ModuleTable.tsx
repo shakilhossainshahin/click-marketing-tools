@@ -1,5 +1,5 @@
 "use client";
-import { ArrowRightLeft, Loader2, Paperclip, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { ArrowRightLeft, Loader2, Paperclip, Pencil, Play, Plus, Search, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MODULES, type Field } from "@/lib/modules";
 import { formatMoney } from "@/lib/money";
@@ -48,6 +48,7 @@ export function ModuleTable({ moduleKey, tenantId, locale }: { moduleKey: string
     if (f.type === "money") return formatMoney(Number(v), "BDT", locale);
     if (f.type === "select") { const o = f.options?.find((x) => x.value === v); return o ? L(o.label) : String(v); }
     if (f.type === "ref") return refs[f.key]?.find((x) => x.id === v)?.label ?? "…";
+    if (f.key === "created_at") return new Date(String(v)).toLocaleString(bn ? "bn-BD" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
     if (f.type === "date" || f.type === "datetime") return new Date(String(v)).toLocaleDateString(bn ? "bn-BD" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
     if (f.type === "file") return bn ? "ফাইল আছে" : "Attached";
     return String(v);
@@ -73,6 +74,10 @@ export function ModuleTable({ moduleKey, tenantId, locale }: { moduleKey: string
   async function convert(r: Row) {
     const { error } = await sb.rpc("convert_lead", { p_lead: r.id });
     if (error) setErr(error.message); else load();
+  }
+  async function startCampaign(r: Row) {
+    const { data, error } = await sb.rpc("queue_campaign", { p_campaign: r.id });
+    if (error) setErr(error.message); else { setErr(""); alert(bn ? `${data}টি কল সারিতে যোগ হয়েছে` : `${data} calls queued`); load(); }
   }
   async function openFile(path: string) {
     const { data } = await sb.storage.from("tenant-documents").createSignedUrl(path, 300);
@@ -137,6 +142,9 @@ export function ModuleTable({ moduleKey, tenantId, locale }: { moduleKey: string
                     <div key={f.key} className="min-w-0"><dt className="text-xs text-slate-500">{L(f.label)}</dt><dd className="truncate">{cell(f, r)}</dd></div>
                   ))}
                 </dl>
+                {m.actions?.includes("start_campaign") && (
+                  <button onClick={(e) => { e.stopPropagation(); startCampaign(r); }} className="btn-ghost mt-3 w-full !py-2 text-xs"><Play className="h-3.5 w-3.5" />{bn ? "ক্যাম্পেইন শুরু" : "Start campaign"}</button>
+                )}
                 {m.actions?.includes("convert_lead") && r.status !== "converted" && (
                   <button onClick={(e) => { e.stopPropagation(); convert(r); }} className="btn-ghost mt-3 w-full !py-2 text-xs"><ArrowRightLeft className="h-3.5 w-3.5" />{bn ? "ক্লায়েন্ট বানান" : "Convert to client"}</button>
                 )}
@@ -157,6 +165,9 @@ export function ModuleTable({ moduleKey, tenantId, locale }: { moduleKey: string
                       <div className="flex justify-end gap-1 opacity-70 transition group-hover:opacity-100">
                         {m.actions?.includes("convert_lead") && r.status !== "converted" && (
                           <button title={bn ? "ক্লায়েন্ট বানান" : "Convert to client"} onClick={() => convert(r)} className="rounded-lg p-2 text-brand hover:bg-white/10"><ArrowRightLeft className="h-4 w-4" /></button>
+                        )}
+                        {m.actions?.includes("start_campaign") && (
+                          <button title={bn ? "ক্যাম্পেইন শুরু" : "Start campaign"} onClick={() => startCampaign(r)} className="rounded-lg p-2 text-brand hover:bg-white/10"><Play className="h-4 w-4" /></button>
                         )}
                         {!m.readOnly && <button title={bn ? "এডিট" : "Edit"} onClick={() => setEdit(r)} className="rounded-lg p-2 text-slate-500 hover:bg-white/10 hover:text-ink"><Pencil className="h-4 w-4" /></button>}
                         {!m.readOnly && !m.noDelete && <button title={bn ? "মুছুন" : "Delete"} onClick={() => remove(r)} className="rounded-lg p-2 text-slate-500 hover:bg-red-500/10 hover:text-red-300"><Trash2 className="h-4 w-4" /></button>}

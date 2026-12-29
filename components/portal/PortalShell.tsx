@@ -1,5 +1,5 @@
 import {
-  Bell, Bot, Briefcase, CreditCard, Lock, Store, User, Calculator, CheckSquare, FileText, Folder, Inbox, LayoutDashboard, LayoutGrid, Network, Percent, Plane,
+  Bell, Bot, Briefcase, CreditCard, Globe, Headset, History, Lock, Megaphone, Phone, PhoneCall, Plug, Store, User, Calculator, CheckSquare, FileText, Folder, Inbox, LayoutDashboard, LayoutGrid, Network, Percent, Plane,
   Receipt, Settings, Users, Wallet, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -13,7 +13,7 @@ import { themeVars } from "@/lib/theme";
 const ICONS: Record<string, LucideIcon> = {
   layout: LayoutDashboard, inbox: Inbox, users: Users, "file-text": FileText, folder: Folder, wallet: Wallet, plane: Plane, network: Network,
   percent: Percent, "check-square": CheckSquare, receipt: Receipt, calculator: Calculator, briefcase: Briefcase, settings: Settings,
-  store: Store, "credit-card": CreditCard, bell: Bell, user: User,
+  store: Store, "credit-card": CreditCard, bell: Bell, user: User, globe: Globe, plug: Plug, "phone-call": PhoneCall, history: History, headset: Headset, megaphone: Megaphone, phone: Phone,
 };
 export const navHref = (base: string, key: string) => `${base}/${key}`;
 

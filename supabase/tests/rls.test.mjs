@@ -178,4 +178,37 @@ check('anon contact form saves + validates', badContact);
 await db.exec(`reset role;`);
 check('contact lead stored', (await q(`select count(*)::int c from leads where name='Rahim'`))[0].c === 1);
 
+// ---------- websites, API keys, call center (migration 8) ----------
+await db.exec(`reset role;`);
+const W = '00000000-0000-0000-0000-0000000000a9';
+await db.exec(`insert into auth.users (id,email) values ('${W}','web@x.com')`);
+await as(W);
+const wt = (await q(`select * from register_agency('Web Agency','web-agency','Web','+880')`))[0].tenant_id;
+check('new agency gets a starter website', (await q(`select count(*)::int c from tenant_sites where tenant_id=$1 and published=false`, [wt]))[0].c === 1);
+await db.exec(`reset role; set role anon;`);
+check('unpublished site is not public', (await q(`select site_public('web-agency') s`))[0].s === null);
+await as(W);
+await q(`update tenant_sites set published=true, headline_en='Web Agency Ltd' where tenant_id=$1`, [wt]);
+const key = (await q(`select create_api_key($1,'Main site') k`, [wt]))[0].k;
+check('api key created + only hash stored', key.startsWith('cmt_live_') && (await q(`select count(*)::int c from tenant_api_keys where key_hash <> $1 and tenant_id=$2`, [key, wt]))[0].c === 1);
+await db.exec(`reset role; select set_config('request.jwt.claim.sub','',false); set role anon;`);
+check('published site is public', (await q(`select site_public('web-agency') s`))[0].s.headline_en === 'Web Agency Ltd');
+await q(`select capture_site_lead('web-agency','Site Lead','+8801711','','Qatar','Hi','work')`);
+await q(`select capture_lead_with_key($1,'Api Lead','+8801722',null,'UAE','From WordPress',null,'wordpress')`, [key]);
+let badKey = false; try { await q(`select capture_lead_with_key('cmt_live_wrong','X Y','+880')`); } catch { badKey = true; }
+check('wrong API key rejected', badKey);
+let anonRead = true; try { anonRead = (await q(`select count(*)::int c from tenant_api_keys`))[0].c > 0; } catch { anonRead = false; }
+check('anon cannot read api keys', !anonRead);
+await as(W);
+check('site + API leads landed in CRM', (await q(`select string_agg(source, ',' order by source) s from crm_leads where tenant_id=$1`, [wt]))[0].s === 'website,wordpress');
+check('staff notified of web lead', (await q(`select count(*)::int c from notifications where tenant_id=$1 and type='web_lead'`, [wt]))[0].c === 2);
+const ag = (await q(`insert into call_agents (tenant_id, name, greeting) values ($1,'Ayesha (AI)','Assalamu alaikum') returning id`, [wt]))[0].id;
+const cmp = (await q(`insert into call_campaigns (tenant_id, name, agent_id, target) values ($1,'Follow up new leads',$2,'new_leads') returning id`, [wt, ag]))[0].id;
+check('campaign queues one call per new lead', (await q(`select queue_campaign($1) n`, [cmp]))[0].n === 2);
+check('re-queue does not duplicate', (await q(`select queue_campaign($1) n`, [cmp]))[0].n === 0);
+check('call stats', (await q(`select call_stats($1) s`, [wt]))[0].s.queued === 2);
+await as(O);
+check('other agency cannot see these calls', (await q(`select count(*)::int c from calls where tenant_id=$1`, [wt]))[0].c === 0);
+await db.exec(`reset role;`);
+
 console.log(fail ? `${fail} FAILED` : 'ALL PASSED'); process.exit(fail ? 1 : 0);

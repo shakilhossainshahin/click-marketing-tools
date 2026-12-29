@@ -44,7 +44,7 @@ export async function requirePortal(slug: string, opts: { staff?: boolean } = {}
   if (!tenant) return null;
   const base = await portalBase(slug);
   const { sb, user, role } = await getMember(tenant.id);
-  if (!user || !role) redirect(base || "/");
+  if (!user || !role) redirect(`${base}/login`);
   if (opts.staff && !STAFF_ROLES.includes(role!)) redirect(`${base}/dashboard`);
   const { data: profile } = await sb.from("profiles").select("full_name").eq("user_id", user!.id).maybeSingle();
   return { tenant, base, sb, user: user!, role: role!, userName: profile?.full_name || user!.email || "", locale: tenant.locale_default };

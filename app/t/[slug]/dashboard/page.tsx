@@ -29,7 +29,7 @@ export default async function Dashboard({ params }: { params: Promise<{ slug: st
   if (!tenant) return <TenantNotFound slug={slug} />;
   const base = await portalBase(slug);
   const { sb, user, role } = await getMember(tenant.id);
-  if (!user) redirect(base || "/");
+  if (!user) redirect(`${base}/login`);
   const locale = tenant.locale_default;
   const bn = locale === "bn";
   const L = (k: [string, string]) => (bn ? k[0] : k[1]);

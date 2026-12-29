@@ -51,3 +51,18 @@ def test_register_requires_login():
 
 def test_join_requires_login():
     assert client.post("/api/py/portal/join", json={"slug": "demo", "full_name": "Client"}).status_code == 401
+
+
+def test_public_lead_needs_key_and_contact():
+    assert client.post("/api/py/public/leads", json={"name": "Rahim", "phone": "+880"}).status_code == 401
+    assert client.post("/api/py/public/leads", json={"name": "Rahim", "key": "x"}).status_code == 422
+    assert client.post("/api/py/public/site-leads", json={"name": "Rahim", "phone": "+880"}).status_code == 422
+
+
+def test_cors_preflight():
+    r = client.options("/api/py/public/leads", headers={"Origin": "https://agency.example", "Access-Control-Request-Method": "POST"})
+    assert r.status_code == 200 and r.headers.get("access-control-allow-origin") in ("*", "https://agency.example")
+
+
+def test_dispatch_requires_login():
+    assert client.post("/api/py/calls/dispatch", json={"tenant_id": "x"}).status_code == 401
