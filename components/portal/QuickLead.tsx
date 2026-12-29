@@ -27,7 +27,7 @@ export function QuickLead({ tenantId, bn }: { tenantId: string; bn: boolean }) {
         <button disabled={busy} className="btn-primary flex-1 sm:flex-none">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : bn ? "সেভ" : "Save"}</button>
         <button type="button" onClick={() => setOpen(false)} className="btn-ghost">✕</button>
       </div>
-      {err && <p className="text-sm text-red-600 sm:col-span-4">{err}</p>}
+      {err && <p className="text-sm text-red-300 sm:col-span-4">{err}</p>}
     </form>
   );
 }

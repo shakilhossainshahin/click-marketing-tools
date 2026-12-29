@@ -6,7 +6,7 @@ import { ROOT_DOMAIN } from "@/lib/supabase/config";
 export function TenantNotFound({ slug }: { slug: string }) {
   const t = getMessages("bn").portal;
   return (
-    <main lang="bn" className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-slate-50 p-5">
+    <main lang="bn" className="relative flex min-h-dvh items-center justify-center overflow-hidden p-5">
       <div className="pointer-events-none absolute inset-0 opacity-50" style={{ background: "radial-gradient(600px circle at 50% 20%, color-mix(in oklab, var(--brand) 25%, transparent), transparent 70%)" }} />
       <div className="card relative w-full max-w-md p-8 text-center sm:p-10">
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-soft text-3xl">🔍</span>

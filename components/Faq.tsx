@@ -2,7 +2,7 @@ import { ChevronDown } from "lucide-react";
 
 export function Faq({ items }: { items: string[][] }) {
   return (
-    <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+    <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white/[0.05]">
       {items.map(([q, a], i) => (
         <details key={q} className="group px-6 py-5" open={i === 0}>
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
