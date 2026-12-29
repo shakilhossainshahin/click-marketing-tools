@@ -13,7 +13,7 @@ export function BillingPlans({ plans, services, current, tenantId, pay, bn }: { 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-xl font-bold">{bn ? "প্ল্যান বদলান" : "Change plan"}</h2>
         <div className="glass inline-flex w-fit !rounded-full p-1 text-sm">{(["monthly", "yearly"] as const).map((c) => (
-          <button key={c} onClick={() => setCycle(c)} className={`rounded-full px-4 py-2 font-semibold ${cycle === c ? "bg-brand text-[#1a0b02]" : "text-slate-600"}`}>{c === "monthly" ? (bn ? "মাসিক" : "Monthly") : (bn ? "বাৎসরিক" : "Yearly")}</button>))}</div>
+          <button key={c} onClick={() => setCycle(c)} className={`rounded-full px-4 py-2 font-semibold ${cycle === c ? "bg-brand text-[var(--on-brand)]" : "text-slate-600"}`}>{c === "monthly" ? (bn ? "মাসিক" : "Monthly") : (bn ? "বাৎসরিক" : "Yearly")}</button>))}</div>
       </div>
       <div className="mt-5 grid gap-4 md:grid-cols-3">
         {plans.map((p) => { const cur = p.code === current; const price = cycle === "monthly" ? p.monthly_price : p.yearly_price; return (

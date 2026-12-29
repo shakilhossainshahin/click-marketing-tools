@@ -40,7 +40,7 @@ export function StaffManager({ tenantId, base, bn, canManage }: { tenantId: stri
         <form onSubmit={invite} className="card grid gap-3 p-5 sm:grid-cols-[1fr_auto_auto]">
           <label className="field-input flex items-center gap-2 !py-2.5"><Mail className="h-4 w-4 text-slate-400" />
             <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={bn ? "স্টাফের ইমেইল" : "Team member's email"} className="min-w-0 flex-1 bg-transparent outline-none" /></label>
-          <select value={role} onChange={(e) => setRole(e.target.value)} className="field-input !w-auto !py-2.5">{ROLES.map((r) => <option key={r[0]} value={r[0]} className="bg-[#14101a]">{bn ? r[1] : r[2]}</option>)}</select>
+          <select value={role} onChange={(e) => setRole(e.target.value)} className="field-input !w-auto !py-2.5">{ROLES.map((r) => <option key={r[0]} value={r[0]} className="bg-[var(--option)]">{bn ? r[1] : r[2]}</option>)}</select>
           <button disabled={busy} className="btn-primary !py-2.5">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}{bn ? "ইনভাইট লিংক" : "Create invite link"}</button>
           {err && <p className="text-sm text-red-300 sm:col-span-3">{err}</p>}
         </form>
@@ -48,7 +48,7 @@ export function StaffManager({ tenantId, base, bn, canManage }: { tenantId: stri
       {invites.length > 0 && (
         <section className="card p-5">
           <h2 className="font-bold">{bn ? "অপেক্ষমাণ ইনভাইট" : "Pending invites"}</h2>
-          <ul className="mt-3 divide-y divide-white/[0.06]">
+          <ul className="mt-3 divide-y divide-[var(--line-soft)]">
             {invites.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                 <span className="min-w-0"><span className="block truncate font-medium">{i.email}</span><span className="text-xs text-slate-500">{label(i.role)}</span></span>
@@ -63,14 +63,14 @@ export function StaffManager({ tenantId, base, bn, canManage }: { tenantId: stri
       )}
       <section className="card p-5">
         <h2 className="font-bold">{bn ? "টিম সদস্য" : "Team members"} · {members.length}</h2>
-        <ul className="mt-3 divide-y divide-white/[0.06]">
+        <ul className="mt-3 divide-y divide-[var(--line-soft)]">
           {members.map((m) => (
             <li key={m.id} className="flex items-center justify-between gap-3 py-3">
               <span className="flex min-w-0 items-center gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft font-bold text-brand">{(m.profiles?.full_name ?? "?").slice(0, 1)}</span>
                 <span className="min-w-0"><span className="block truncate font-semibold">{m.profiles?.full_name ?? "—"}</span><span className="text-xs text-slate-500">{m.profiles?.phone ?? ""}</span></span>
               </span>
-              <span className="rounded-full bg-white/[0.06] px-3 py-1 text-xs font-semibold">{label(m.role)}</span>
+              <span className="rounded-full bg-[var(--tint)] px-3 py-1 text-xs font-semibold">{label(m.role)}</span>
             </li>
           ))}
         </ul>

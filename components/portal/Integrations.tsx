@@ -25,7 +25,7 @@ export function Integrations({ tenantId, origin, bn, canManage }: { tenantId: st
     <section className="card p-5">
       <div className="flex items-start justify-between gap-3"><div><h3 className="font-bold">{title}</h3><p className="mt-1 text-sm text-slate-500">{sub}</p></div>
         <button onClick={() => copy(id, snippets[id])} className="btn-ghost shrink-0 !py-2 text-xs">{copied === id ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Copy className="h-3.5 w-3.5" />}{bn ? "কপি" : "Copy"}</button></div>
-      <pre className="mt-4 overflow-x-auto rounded-2xl border border-white/10 bg-black/40 p-4 text-xs leading-relaxed text-amber-100/90"><code>{snippets[id]}</code></pre>
+      <pre className="mt-4 overflow-x-auto rounded-2xl border border-[var(--line)] bg-[var(--chrome)] p-4 text-xs leading-relaxed text-[var(--code)]"><code>{snippets[id]}</code></pre>
     </section>
   );
   return (
@@ -39,7 +39,7 @@ export function Integrations({ tenantId, origin, bn, canManage }: { tenantId: st
         {err && <p className="mt-3 text-sm text-red-300">{err}</p>}
         {fresh && <div className="mt-4 rounded-2xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-sm"><p className="font-semibold text-emerald-300">{bn ? "এই কী এখনই কপি করুন — আর দেখানো হবে না:" : "Copy this key now — it won't be shown again:"}</p>
           <div className="mt-2 flex items-center gap-2"><code className="min-w-0 flex-1 break-all font-mono">{fresh}</code><button onClick={() => copy("k", fresh)} className="btn-ghost !py-2 text-xs">{copied === "k" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}</button></div></div>}
-        <ul className="mt-4 divide-y divide-white/[0.06]">
+        <ul className="mt-4 divide-y divide-[var(--line-soft)]">
           {keys.map((k) => (
             <li key={k.id} className="flex items-center justify-between gap-3 py-3 text-sm">
               <span className="min-w-0"><span className="block font-semibold">{k.name} <span className="font-mono text-xs text-slate-500">{k.key_prefix}…</span></span>

@@ -4,6 +4,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { SignOutButton } from "@/components/portal/SignOutButton";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { getEntitlements } from "@/lib/entitlements";
 import { CLIENT_NAV, STAFF_NAV, type NavKey } from "@/lib/modules";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -39,24 +40,24 @@ export async function PortalShell({ tenant, base, role, userName, locale, active
     <Link href={navHref(base, "dashboard")} className="flex min-w-0 items-center gap-2.5">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {tenant.logo_url ? <img src={tenant.logo_url} alt="" className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-[0_0_20px_-6px_var(--brand)]" />
-        : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-[#1a0b02]" style={{ backgroundImage: "linear-gradient(135deg,var(--brand-2),var(--brand),var(--accent))" }}>{initials}</span>}
+        : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-[var(--on-brand)]" style={{ backgroundImage: "linear-gradient(135deg,var(--brand-2),var(--brand),var(--accent))" }}>{initials}</span>}
       <span className="truncate font-bold">{tenant.name}</span>
     </Link>
   );
   const moreActive = active !== "dashboard" && !tabs.some((t) => t.key === active);
   return (
     <div lang={locale} style={themeVars({ brand: tenant.brand_primary, brand2: tenant.brand_secondary })} className="min-h-dvh">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-white/10 bg-black/30 backdrop-blur-2xl lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-[var(--line)] bg-[var(--chrome)] backdrop-blur-2xl lg:flex">
         <div className="flex h-16 items-center px-5">{Brand}</div>
         <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3">
           {nav.map((n) => (
-            <Link key={n.key} href={navHref(base, n.key)} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${n.key === active ? "bg-brand-soft text-brand shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--brand)_35%,transparent),0_0_24px_-10px_var(--brand)]" : "text-slate-600 hover:bg-white/[0.06] hover:text-ink"}`}>
+            <Link key={n.key} href={navHref(base, n.key)} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${n.key === active ? "bg-brand-soft text-brand shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--brand)_35%,transparent),0_0_24px_-10px_var(--brand)]" : "text-slate-600 hover:bg-[var(--tint)] hover:text-ink"}`}>
               <n.icon className="h-[18px] w-[18px]" />{n.label}
               {n.locked && <Lock className="ml-auto h-3.5 w-3.5 text-slate-400" />}
             </Link>
           ))}
         </nav>
-        <div className="border-t border-white/10 p-3">
+        <div className="border-t border-[var(--line)] p-3">
           <div className="mb-1 flex items-center gap-3 px-3 py-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-soft text-xs font-bold text-brand">{userName.slice(0, 1).toUpperCase()}</span>
             <span className="min-w-0"><span className="block truncate text-sm font-semibold">{userName}</span><span className="block text-xs capitalize text-slate-500">{role.replace("tenant_", "").replace("_", " ")}</span></span>
@@ -65,13 +66,14 @@ export async function PortalShell({ tenant, base, role, userName, locale, active
         </div>
       </aside>
 
-      <header className="sticky top-0 z-20 border-b border-white/10 bg-[#08070c]/55 backdrop-blur-2xl lg:ml-64">
+      <header className="sticky top-0 z-20 border-b border-[var(--line)] bg-[var(--chrome)] backdrop-blur-2xl lg:ml-64">
         <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
           <div className="min-w-0 lg:hidden">{Brand}</div>
           <div className="hidden text-sm text-slate-500 lg:block">{bn ? "স্বাগতম" : "Welcome"}, <span className="font-semibold text-ink">{userName}</span></div>
           <div className="flex items-center gap-1">
-            <Link href={staff ? navHref(base, "more") : navHref(base, "profile")} className="rounded-lg p-2 text-slate-500 hover:bg-white/10" aria-label="Menu"><Bot className="h-5 w-5" /></Link>
-            <Link href={navHref(base, "notifications")} className="relative rounded-lg p-2 text-slate-500 hover:bg-white/10" aria-label="Notifications"><Bell className="h-5 w-5" />{!!unread && <span className="glow-dot absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-[#1a0b02]">{unread > 9 ? "9+" : unread}</span>}</Link>
+            <ThemeToggle />
+            <Link href={staff ? navHref(base, "more") : navHref(base, "profile")} className="rounded-lg p-2 text-slate-500 hover:bg-[var(--tint-2)]" aria-label="Menu"><Bot className="h-5 w-5" /></Link>
+            <Link href={navHref(base, "notifications")} className="relative rounded-lg p-2 text-slate-500 hover:bg-[var(--tint-2)]" aria-label="Notifications"><Bell className="h-5 w-5" />{!!unread && <span className="glow-dot absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-[var(--on-brand)]">{unread > 9 ? "9+" : unread}</span>}</Link>
             <span className="lg:hidden"><SignOutButton compact label={bn ? "লগআউট" : "Sign out"} to={base || "/"} /></span>
           </div>
         </div>
@@ -79,7 +81,7 @@ export async function PortalShell({ tenant, base, role, userName, locale, active
 
       <main className="px-4 pb-32 pt-6 sm:px-6 lg:ml-64 lg:pb-12">{children}</main>
 
-      <nav className="fixed inset-x-3 bottom-3 z-30 rounded-3xl border border-white/12 bg-[#0c0a12]/75 pb-[env(safe-area-inset-bottom)] shadow-[0_20px_50px_-15px_rgba(0,0,0,.9)] backdrop-blur-2xl lg:hidden">
+      <nav className="fixed inset-x-3 bottom-3 z-30 rounded-3xl border border-[var(--line)] bg-[var(--panel)] pb-[env(safe-area-inset-bottom)] shadow-[0_20px_50px_-15px_rgba(0,0,0,.9)] backdrop-blur-2xl lg:hidden">
         <div className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0,1fr))` }}>
           {tabs.map((n) => {
             const on = n.key === active || (n.key === "more" && moreActive);

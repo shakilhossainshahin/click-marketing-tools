@@ -50,10 +50,10 @@ export function SiteEditor({ site: init, siteUrl, previewUrl, bn }: { site: S; s
         <div className="flex items-center justify-between"><h2 className="font-bold">{bn ? "সার্ভিস" : "Services"}</h2>
           <button onClick={() => set("services", [...s.services, { title_bn: "", title_en: "", body_bn: "", body_en: "", icon: "briefcase" }])} className="btn-ghost !py-2 text-xs"><Plus className="h-3.5 w-3.5" />{bn ? "যোগ" : "Add"}</button></div>
         {s.services.map((v, i) => (
-          <div key={i} className="grid gap-3 rounded-2xl border border-white/10 p-4 md:grid-cols-[1fr_1fr_auto]">
+          <div key={i} className="grid gap-3 rounded-2xl border border-[var(--line)] p-4 md:grid-cols-[1fr_1fr_auto]">
             <input className="field-input" placeholder="শিরোনাম" value={v.title_bn} onChange={(e) => set("services", s.services.map((x, j) => j === i ? { ...x, title_bn: e.target.value } : x))} />
             <input className="field-input" placeholder="Title" value={v.title_en} onChange={(e) => set("services", s.services.map((x, j) => j === i ? { ...x, title_en: e.target.value } : x))} />
-            <div className="flex gap-2"><select className="field-input !w-auto" value={v.icon} onChange={(e) => set("services", s.services.map((x, j) => j === i ? { ...x, icon: e.target.value } : x))}>{ICONS.map((ic) => <option key={ic} className="bg-[#14101a]">{ic}</option>)}</select>
+            <div className="flex gap-2"><select className="field-input !w-auto" value={v.icon} onChange={(e) => set("services", s.services.map((x, j) => j === i ? { ...x, icon: e.target.value } : x))}>{ICONS.map((ic) => <option key={ic} className="bg-[var(--option)]">{ic}</option>)}</select>
               <button onClick={() => set("services", s.services.filter((_, j) => j !== i))} className="rounded-xl p-2 text-slate-500 hover:bg-red-500/10 hover:text-red-300"><Trash2 className="h-4 w-4" /></button></div>
             <input className="field-input" placeholder="বিবরণ" value={v.body_bn} onChange={(e) => set("services", s.services.map((x, j) => j === i ? { ...x, body_bn: e.target.value } : x))} />
             <input className="field-input md:col-span-2" placeholder="Description" value={v.body_en} onChange={(e) => set("services", s.services.map((x, j) => j === i ? { ...x, body_en: e.target.value } : x))} />
@@ -80,7 +80,7 @@ export function SiteEditor({ site: init, siteUrl, previewUrl, bn }: { site: S; s
         <h2 className="font-bold">{bn ? "কোন সেকশন দেখাবে" : "Sections to show"}</h2>
         <div className="mt-4 flex flex-wrap gap-2">
           {SECTIONS.map(([k, b, e]) => { const on = s.sections?.[k] !== false; return (
-            <button key={k} onClick={() => set("sections", { ...s.sections, [k]: !on })} className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${on ? "border-[var(--brand)] bg-brand-soft text-brand" : "border-white/10 text-slate-500"}`}>{on ? "✓ " : ""}{bn ? b : e}</button>); })}
+            <button key={k} onClick={() => set("sections", { ...s.sections, [k]: !on })} className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${on ? "border-[var(--brand)] bg-brand-soft text-brand" : "border-[var(--line)] text-slate-500"}`}>{on ? "✓ " : ""}{bn ? b : e}</button>); })}
         </div>
       </section>
     </div>

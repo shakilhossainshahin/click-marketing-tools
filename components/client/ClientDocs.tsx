@@ -48,7 +48,7 @@ export function ClientDocs({ docs, tenantId, clientId, bn }: { docs: Doc[]; tena
       </div>
       <div className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
         <p className="flex-1 font-semibold">{bn ? "নতুন ডকুমেন্ট পাঠান" : "Send another document"}</p>
-        <select value={newType} onChange={(e) => setNewType(e.target.value)} className="field-input !w-auto !py-2.5">{Object.entries(LABEL).map(([k, v]) => <option key={k} value={k} className="bg-[#14101a]">{bn ? v[0] : v[1]}</option>)}</select>
+        <select value={newType} onChange={(e) => setNewType(e.target.value)} className="field-input !w-auto !py-2.5">{Object.entries(LABEL).map(([k, v]) => <option key={k} value={k} className="bg-[var(--option)]">{bn ? v[0] : v[1]}</option>)}</select>
         <label className="btn-primary cursor-pointer !py-2.5">{busy === "new" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}{bn ? "আপলোড" : "Upload"}
           <input type="file" hidden accept="application/pdf,image/*" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label>
       </div>

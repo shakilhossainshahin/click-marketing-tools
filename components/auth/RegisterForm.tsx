@@ -89,7 +89,7 @@ export function RegisterForm({ locale, t }: { locale: string; t: AuthText }) {
       <Field label={t.agencyName}><input required className={inputCls} value={f.agency} onChange={(e) => set("agency", e.target.value)} placeholder="Dhaka Visa Centre" autoComplete="organization" /></Field>
       <Field label={t.portalAddress} error={check.state === "bad" ? check.msg : null}
         hint={check.state === "ok" ? <span className="flex items-center gap-1 font-semibold text-emerald-300"><Check className="h-3.5 w-3.5" />{t.available}</span> : t.format}>
-        <div className={`flex items-center overflow-hidden rounded-xl border bg-white/[0.05] transition focus-within:ring-4 focus-within:ring-[color-mix(in_oklab,var(--brand)_15%,transparent)] ${check.state === "bad" ? "border-red-400/60" : check.state === "ok" ? "border-emerald-400/60" : "border-slate-200 focus-within:border-[var(--brand)]"}`}>
+        <div className={`flex items-center overflow-hidden rounded-xl border bg-[var(--tint)] transition focus-within:ring-4 focus-within:ring-[color-mix(in_oklab,var(--brand)_15%,transparent)] ${check.state === "bad" ? "border-red-400/60" : check.state === "ok" ? "border-emerald-400/60" : "border-slate-200 focus-within:border-[var(--brand)]"}`}>
           <input required className="min-w-0 flex-1 bg-transparent px-4 py-3 text-[15px] outline-none" value={f.slug}
             onChange={(e) => { setSlugEdited(true); set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "")); }} placeholder="dhaka-visa" />
           <span className="hidden shrink-0 bg-slate-50 px-3 py-3 text-sm text-slate-500 sm:block">.{ROOT_DOMAIN}</span>
