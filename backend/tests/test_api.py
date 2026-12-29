@@ -1,0 +1,43 @@
+from fastapi.testclient import TestClient
+
+from cmt.api import app
+from cmt.repository import DemoRepository, get_repository
+
+repo = DemoRepository()
+app.dependency_overrides[get_repository] = lambda: repo
+client = TestClient(app)
+
+
+def test_health():
+    assert client.get("/api/py/health").json()["ok"] is True
+
+
+def test_catalog_comes_from_seed():
+    data = client.get("/api/py/catalog").json()
+    assert [p["code"] for p in data["plans"]] == ["starter", "growth", "pro"]
+    assert len(data["services"]) == 15
+    starter = data["plans"][0]
+    assert starter["monthly_price"] == 199900 and starter["yearly_saving_pct"] > 0
+    assert set(starter["services"]) == {"crm", "b2c_portal", "documents", "reports"}
+    assert all(r["service"] not in ("visa_processing", "air_ticketing") for r in data["comparison"])
+
+
+def test_tenant_resolve():
+    r = client.get("/api/py/tenant/resolve", params={"host": "demo.clickmarketingtools.com"}).json()
+    assert r["surface"] == "portal" and r["found"] and r["tenant"]["name"] == "Demo Visa Agency"
+    r = client.get("/api/py/tenant/resolve", params={"host": "nope.clickmarketingtools.com"}).json()
+    assert r["found"] is False
+    assert client.get("/api/py/tenant/resolve", params={"host": "admin.clickmarketingtools.com"}).json()["surface"] == "admin"
+
+
+def test_slug_check():
+    assert client.get("/api/py/slugs/check", params={"slug": "dhaka-visa"}).json()["available"] is True
+    r = client.get("/api/py/slugs/check", params={"slug": "demo"}).json()
+    assert r["error"] == "taken" and len(r["suggestions"]) == 3
+    assert client.get("/api/py/slugs/check", params={"slug": "admin"}).json()["error"] == "reserved"
+
+
+def test_leads():
+    assert client.post("/api/py/leads", json={"name": "Rahim", "phone": "+8801711111111"}).status_code == 201
+    assert client.post("/api/py/leads", json={"name": "Rahim"}).status_code == 422
+    assert repo.leads[-1]["name"] == "Rahim"
