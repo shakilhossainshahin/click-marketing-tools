@@ -70,12 +70,19 @@ class DemoRepository:
 TENANT_PUBLIC_COLS = "id,name,slug,status,logo_url,brand_primary,brand_secondary,locale_default,timezone"
 
 
+class MissingServerKey(RuntimeError):
+    """Raised when a write needs SUPABASE_SECRET_KEY but only the publishable key is set."""
+
+
 class SupabaseRepository:
-    """Server-side access with the service role. Only ever runs in the Python backend."""
+    """Server-side access. Uses the secret key when set (only ever in the Python backend);
+    with only the publishable key, public reads still work through RLS and writes raise MissingServerKey."""
 
     def __init__(self, settings: Settings) -> None:
         from supabase import create_client  # imported lazily so tests don't need network
-        self.db = create_client(settings.supabase_url, settings.supabase_service_role_key)
+        self.can_write = settings.can_write
+        key = settings.supabase_secret_key or settings.supabase_publishable_key
+        self.db = create_client(settings.supabase_url, key)
 
     def plans(self):
         return self.db.table("plans").select("*").eq("is_active", True).order("sort").execute().data
@@ -102,6 +109,8 @@ class SupabaseRepository:
         return rows[0]["tenants"] if rows else None
 
     def save_lead(self, lead):
+        if not self.can_write:
+            raise MissingServerKey("SUPABASE_SECRET_KEY is not set")
         self.db.table("leads").insert(lead).execute()
 
 

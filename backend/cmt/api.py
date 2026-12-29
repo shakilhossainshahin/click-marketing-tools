@@ -4,7 +4,7 @@ from pydantic import BaseModel, EmailStr, Field
 
 from . import entitlements, pricing, slugs
 from .config import Settings, get_settings
-from .repository import Repository, get_repository
+from .repository import MissingServerKey, Repository, get_repository
 from .tenancy import resolve_host
 
 app = FastAPI(title="Click Marketing Tools API", docs_url="/api/py/docs", openapi_url="/api/py/openapi.json")
@@ -12,7 +12,7 @@ app = FastAPI(title="Click Marketing Tools API", docs_url="/api/py/docs", openap
 
 @app.get("/api/py/health")
 def health(settings: Settings = Depends(get_settings)):
-    return {"ok": True, "database": "supabase" if settings.has_database else "demo"}
+    return {"ok": True, "database": "supabase" if settings.has_database else "demo", "writes": settings.can_write}
 
 
 @app.get("/api/py/catalog")
@@ -76,5 +76,8 @@ class LeadIn(BaseModel):
 def create_lead(lead: LeadIn, repo: Repository = Depends(get_repository)):
     if not (lead.phone or lead.email):
         raise HTTPException(422, "phone_or_email_required")
-    repo.save_lead(lead.model_dump())
+    try:
+        repo.save_lead(lead.model_dump())
+    except MissingServerKey:
+        raise HTTPException(503, "server_key_missing")
     return {"ok": True}

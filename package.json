@@ -26,6 +26,7 @@
     "concurrently": "^9.2.5",
     "eslint": "^9",
     "eslint-config-next": "15.5.31",
+    "supabase": "^3.8.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
