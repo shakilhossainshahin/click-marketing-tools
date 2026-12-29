@@ -28,6 +28,9 @@ export function middleware(req: NextRequest) {
     url.pathname = `/t/${slug}${pathname === "/" ? "" : pathname}`;
     return NextResponse.rewrite(url);
   }
+  // Path-based portal (works on any host, e.g. the vercel.app address): /portal/<slug>/... -> /t/<slug>/...
+  const pm = pathname.match(/^\/portal\/([a-z0-9-]{3,30})(\/.*)?$/);
+  if (pm) { url.pathname = `/t/${pm[1]}${pm[2] ?? ""}`; return NextResponse.rewrite(url); }
   // custom domains are resolved in Step 4 (feature flag); for now they get the marketing site.
   // Never expose internal route groups on the marketing host.
   if (pathname.startsWith("/admin") || pathname.startsWith("/t/")) {

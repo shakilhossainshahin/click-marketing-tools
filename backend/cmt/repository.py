@@ -55,7 +55,7 @@ class DemoRepository:
                          "activation_mode", "monthly_price", "yearly_price", "included_in_plans", "icon", "sort"])]
         self._tenants = {"demo": {"id": "demo", "name": "Demo Visa Agency", "slug": "demo", "status": "trial",
                                   "brand_primary": "#1D4ED8", "brand_secondary": "#0F172A", "logo_url": None,
-                                  "locale_default": "bn"}}
+                                  "locale_default": "bn", "allow_client_signup": True}}
         self.leads: list[dict] = []
 
     def plans(self): return sorted(self._plans, key=lambda p: p["sort"])
@@ -100,13 +100,13 @@ class SupabaseRepository:
         return {r["slug"] for r in rows}
 
     def tenant_by_slug(self, slug):
-        rows = self.db.table("tenants").select(TENANT_PUBLIC_COLS).eq("slug", slug).limit(1).execute().data
+        # tenant_public() is an anon-safe function that only returns branding fields
+        rows = self.db.rpc("tenant_public", {"p_slug": slug}).execute().data
         return rows[0] if rows else None
 
     def tenant_by_domain(self, domain):
-        rows = (self.db.table("tenant_domains").select(f"tenants({TENANT_PUBLIC_COLS})")
-                .eq("domain", domain).not_.is_("verified_at", "null").limit(1).execute().data)
-        return rows[0]["tenants"] if rows else None
+        rows = self.db.rpc("tenant_public_by_domain", {"p_domain": domain}).execute().data
+        return rows[0] if rows else None
 
     def save_lead(self, lead):
         if not self.can_write:

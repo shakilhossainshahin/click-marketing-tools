@@ -37,7 +37,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">{t.hero.subtitle}</p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link href={`/${locale}/pricing`} className="btn-primary !px-6 !py-3.5 text-base">{t.hero.cta}<ArrowRight className="h-4 w-4" /></Link>
+              <Link href={`/${locale}/register`} className="btn-primary !px-6 !py-3.5 text-base">{t.hero.cta}<ArrowRight className="h-4 w-4" /></Link>
               <Link href={`/${locale}/pricing`} className="btn-light !px-6 !py-3.5 text-base">{t.hero.secondary}</Link>
             </div>
             <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-300">
@@ -193,7 +193,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t.cta.title}</h2>
             <p className="mx-auto mt-4 max-w-xl text-lg text-white/85">{t.cta.sub}</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link href={`/${locale}/pricing`} className="btn bg-white !px-7 !py-3.5 text-base text-ink shadow-xl hover:-translate-y-0.5">{t.cta.button}<ArrowRight className="h-4 w-4" /></Link>
+              <Link href={`/${locale}/register`} className="btn bg-white !px-7 !py-3.5 text-base text-ink shadow-xl hover:-translate-y-0.5">{t.cta.button}<ArrowRight className="h-4 w-4" /></Link>
               <Link href={`/${locale}#faq`} className="btn-light !px-7 !py-3.5 text-base">{t.cta.talk}</Link>
             </div>
           </div>

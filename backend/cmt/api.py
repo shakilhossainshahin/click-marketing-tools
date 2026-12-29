@@ -1,8 +1,9 @@
 """HTTP API (FastAPI). Mounted under /api/py so it can live next to the Next.js app on Vercel."""
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from pydantic import BaseModel, EmailStr, Field
 
 from . import entitlements, pricing, slugs
+from .auth import call_rpc
 from .config import Settings, get_settings
 from .repository import MissingServerKey, Repository, get_repository
 from .tenancy import resolve_host
@@ -81,3 +82,54 @@ def create_lead(lead: LeadIn, repo: Repository = Depends(get_repository)):
     except MissingServerKey:
         raise HTTPException(503, "server_key_missing")
     return {"ok": True}
+
+
+def _bearer(authorization: str | None) -> str:
+    if authorization and authorization.lower().startswith("bearer "):
+        return authorization[7:].strip()
+    return ""
+
+
+class AgencyIn(BaseModel):
+    agency_name: str = Field(min_length=2, max_length=120)
+    slug: str = Field(min_length=3, max_length=30)
+    full_name: str = Field(min_length=2, max_length=120)
+    phone: str = Field(min_length=6, max_length=32)
+    country: str = Field(default="BD", max_length=2)
+    locale: str = Field(default="bn", pattern="^(bn|en)$")
+
+
+@app.post("/api/py/agency/register", status_code=201)
+def register_agency(body: AgencyIn, authorization: str | None = Header(default=None),
+                    repo: Repository = Depends(get_repository), settings: Settings = Depends(get_settings)):
+    """Signed-in user creates their agency and becomes its owner (idempotent per owner + slug)."""
+    slug = body.slug.strip().lower()
+    err = slugs.slug_error(slug, repo.reserved_slugs())
+    if err:
+        raise HTTPException(422, f"slug_{err}")
+    try:
+        rows = call_rpc(settings, _bearer(authorization), "register_agency", {
+            "p_name": body.agency_name.strip(), "p_slug": slug, "p_full_name": body.full_name.strip(),
+            "p_phone": body.phone.strip(), "p_country": body.country, "p_locale": body.locale})
+    except HTTPException as e:
+        if e.detail == "slug_unavailable":
+            cands = slugs.suggest(slug, set(), repo.reserved_slugs(), count=8)
+            taken = repo.taken_slugs(cands)
+            raise HTTPException(409, {"code": "slug_unavailable", "suggestions": [c for c in cands if c not in taken][:3]})
+        raise
+    return {"tenant_id": rows[0]["tenant_id"], "slug": rows[0]["slug"]}
+
+
+class ClientJoinIn(BaseModel):
+    slug: str = Field(min_length=3, max_length=30)
+    full_name: str = Field(min_length=2, max_length=120)
+    phone: str | None = Field(default=None, max_length=32)
+
+
+@app.post("/api/py/portal/join", status_code=201)
+def join_portal(body: ClientJoinIn, authorization: str | None = Header(default=None),
+                settings: Settings = Depends(get_settings)):
+    """Signed-in user becomes a client of the agency at this portal."""
+    rows = call_rpc(settings, _bearer(authorization), "join_as_client",
+                    {"p_slug": body.slug.strip().lower(), "p_full_name": body.full_name.strip(), "p_phone": body.phone})
+    return {"tenant_id": rows[0]["tenant_id"], "client_id": rows[0]["client_id"]}
