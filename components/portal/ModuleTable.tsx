@@ -88,14 +88,14 @@ export function ModuleTable({ moduleKey, tenantId, locale }: { moduleKey: string
     const hot = ["new", "requested", "pending", "todo", "hold", "enquiry"].includes(v);
     const ok = ["converted", "verified", "paid", "done", "issued", "completed", "departed", "visa"].includes(v);
     const bad = ["lost", "rejected", "cancelled", "refunded"].includes(v);
-    return ok ? "bg-emerald-400/15 text-emerald-300" : bad ? "bg-red-500/10 text-red-300" : hot ? "bg-brand-soft text-brand" : "bg-white/[0.06] text-slate-700";
+    return ok ? "bg-emerald-400/15 text-emerald-300" : bad ? "bg-red-500/10 text-red-300" : hot ? "bg-brand-soft text-brand" : "bg-[var(--tint)] text-slate-700";
   };
   const cell = (f: Field, r: Row) => {
     if (f.inline && f.type === "select" && !m.readOnly) {
       return (
         <select value={String(r[f.key] ?? "")} onChange={(e) => inline(r, f, e.target.value)} onClick={(e) => e.stopPropagation()}
           className={`cursor-pointer rounded-full border-0 px-3 py-1 text-xs font-semibold outline-none ${badge(f, r)}`}>
-          {f.options?.map((o) => <option key={o.value} value={o.value} className="bg-[#14101a] text-white">{L(o.label)}</option>)}
+          {f.options?.map((o) => <option key={o.value} value={o.value} className="bg-[var(--option)] text-white">{L(o.label)}</option>)}
         </select>
       );
     }
@@ -154,22 +154,22 @@ export function ModuleTable({ moduleKey, tenantId, locale }: { moduleKey: string
           {/* desktop: table */}
           <div className="card hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-white/10 text-xs uppercase tracking-wide text-slate-500">
+              <thead className="border-b border-[var(--line)] text-xs uppercase tracking-wide text-slate-500">
                 <tr>{listFields.map((f) => <th key={f.key} className="px-4 py-3.5 font-medium">{L(f.label)}</th>)}<th className="w-px" /></tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.06]">
+              <tbody className="divide-y divide-[var(--line-soft)]">
                 {shown.map((r) => (
-                  <tr key={r.id} className="group transition hover:bg-white/[0.03]">
+                  <tr key={r.id} className="group transition hover:bg-[var(--tint)]">
                     {listFields.map((f, i) => <td key={f.key} className={`px-4 py-3 ${i === 0 ? "font-semibold" : ""}`}>{cell(f, r)}</td>)}
                     <td className="whitespace-nowrap px-3 py-2 text-right">
                       <div className="flex justify-end gap-1 opacity-70 transition group-hover:opacity-100">
                         {m.actions?.includes("convert_lead") && r.status !== "converted" && (
-                          <button title={bn ? "ক্লায়েন্ট বানান" : "Convert to client"} onClick={() => convert(r)} className="rounded-lg p-2 text-brand hover:bg-white/10"><ArrowRightLeft className="h-4 w-4" /></button>
+                          <button title={bn ? "ক্লায়েন্ট বানান" : "Convert to client"} onClick={() => convert(r)} className="rounded-lg p-2 text-brand hover:bg-[var(--tint-2)]"><ArrowRightLeft className="h-4 w-4" /></button>
                         )}
                         {m.actions?.includes("start_campaign") && (
-                          <button title={bn ? "ক্যাম্পেইন শুরু" : "Start campaign"} onClick={() => startCampaign(r)} className="rounded-lg p-2 text-brand hover:bg-white/10"><Play className="h-4 w-4" /></button>
+                          <button title={bn ? "ক্যাম্পেইন শুরু" : "Start campaign"} onClick={() => startCampaign(r)} className="rounded-lg p-2 text-brand hover:bg-[var(--tint-2)]"><Play className="h-4 w-4" /></button>
                         )}
-                        {!m.readOnly && <button title={bn ? "এডিট" : "Edit"} onClick={() => setEdit(r)} className="rounded-lg p-2 text-slate-500 hover:bg-white/10 hover:text-ink"><Pencil className="h-4 w-4" /></button>}
+                        {!m.readOnly && <button title={bn ? "এডিট" : "Edit"} onClick={() => setEdit(r)} className="rounded-lg p-2 text-slate-500 hover:bg-[var(--tint-2)] hover:text-ink"><Pencil className="h-4 w-4" /></button>}
                         {!m.readOnly && !m.noDelete && <button title={bn ? "মুছুন" : "Delete"} onClick={() => remove(r)} className="rounded-lg p-2 text-slate-500 hover:bg-red-500/10 hover:text-red-300"><Trash2 className="h-4 w-4" /></button>}
                       </div>
                     </td>
@@ -230,10 +230,10 @@ function EditDrawer({ moduleKey, tenantId, bn, row, refs, onClose, onSaved }: {
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal>
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <form onSubmit={save} className="glass relative flex h-full w-full max-w-lg animate-fade-up flex-col !rounded-none !rounded-l-3xl !bg-[#0e0b12]/90 sm:my-3 sm:mr-3 sm:h-auto sm:max-h-[calc(100dvh-1.5rem)] sm:!rounded-3xl">
-        <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
+      <form onSubmit={save} className="glass relative flex h-full w-full max-w-lg animate-fade-up flex-col !rounded-none !rounded-l-3xl !bg-[var(--panel)] sm:my-3 sm:mr-3 sm:h-auto sm:max-h-[calc(100dvh-1.5rem)] sm:!rounded-3xl">
+        <div className="flex items-center justify-between border-b border-[var(--line)] px-6 py-4">
           <h2 className="text-lg font-bold">{row ? (bn ? "এডিট" : "Edit") : (bn ? "নতুন" : "New")} · {L(m.title)}</h2>
-          <button type="button" onClick={onClose} className="rounded-lg p-2 hover:bg-white/10"><X className="h-5 w-5" /></button>
+          <button type="button" onClick={onClose} className="rounded-lg p-2 hover:bg-[var(--tint-2)]"><X className="h-5 w-5" /></button>
         </div>
         <div className="grid flex-1 gap-4 overflow-y-auto px-6 py-5 sm:grid-cols-2">
           {fields.map((f) => (
@@ -242,18 +242,18 @@ function EditDrawer({ moduleKey, tenantId, bn, row, refs, onClose, onSaved }: {
               <div className="mt-1.5">
                 {f.type === "select" ? (
                   <select required={f.required} value={v[f.key]} onChange={(e) => setV({ ...v, [f.key]: e.target.value })} className="field-input">
-                    {!f.required && <option value="" className="bg-[#14101a]">—</option>}
-                    {f.options?.map((o) => <option key={o.value} value={o.value} className="bg-[#14101a]">{L(o.label)}</option>)}
+                    {!f.required && <option value="" className="bg-[var(--option)]">—</option>}
+                    {f.options?.map((o) => <option key={o.value} value={o.value} className="bg-[var(--option)]">{L(o.label)}</option>)}
                   </select>
                 ) : f.type === "ref" ? (
                   <select required={f.required} value={v[f.key]} onChange={(e) => setV({ ...v, [f.key]: e.target.value })} className="field-input">
-                    <option value="" className="bg-[#14101a]">—</option>
-                    {(refs[f.key] ?? []).map((o) => <option key={o.id} value={o.id} className="bg-[#14101a]">{o.label}</option>)}
+                    <option value="" className="bg-[var(--option)]">—</option>
+                    {(refs[f.key] ?? []).map((o) => <option key={o.id} value={o.id} className="bg-[var(--option)]">{o.label}</option>)}
                   </select>
                 ) : f.type === "textarea" ? (
                   <textarea rows={3} value={v[f.key]} onChange={(e) => setV({ ...v, [f.key]: e.target.value })} className="field-input" />
                 ) : f.type === "file" ? (
-                  <input type="file" accept="application/pdf,image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="field-input file:mr-3 file:rounded-xl file:border-0 file:bg-brand file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-[#1a0b02]" />
+                  <input type="file" accept="application/pdf,image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="field-input file:mr-3 file:rounded-xl file:border-0 file:bg-brand file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-[var(--on-brand)]" />
                 ) : (
                   <input required={f.required} value={v[f.key]} onChange={(e) => setV({ ...v, [f.key]: e.target.value })} className="field-input"
                     type={f.type === "money" || f.type === "number" ? "number" : f.type === "date" || f.type === "datetime" ? "date" : f.type === "tel" ? "tel" : f.type === "email" ? "email" : "text"}
@@ -265,7 +265,7 @@ function EditDrawer({ moduleKey, tenantId, bn, row, refs, onClose, onSaved }: {
           ))}
           {err && <p className="rounded-2xl bg-red-500/10 px-4 py-3 text-sm text-red-300 sm:col-span-2">{err}</p>}
         </div>
-        <div className="flex gap-3 border-t border-white/10 px-6 py-4">
+        <div className="flex gap-3 border-t border-[var(--line)] px-6 py-4">
           <button type="button" onClick={onClose} className="btn-ghost flex-1">{bn ? "বাতিল" : "Cancel"}</button>
           <button disabled={busy} className="btn-primary flex-1">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : bn ? "সেভ করুন" : "Save"}</button>
         </div>

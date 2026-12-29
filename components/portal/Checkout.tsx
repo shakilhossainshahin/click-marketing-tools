@@ -34,8 +34,8 @@ export function Checkout({ tenantId, items, cycle, pay, bn, label, primary = tru
       {order && (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal>
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={close} />
-          <div className="glass relative max-h-[92dvh] w-full max-w-md animate-fade-up overflow-y-auto !rounded-b-none !bg-[#0e0b12]/95 p-6 sm:!rounded-3xl">
-            <button onClick={close} className="absolute right-4 top-4 rounded-lg p-2 hover:bg-white/10"><X className="h-5 w-5" /></button>
+          <div className="glass relative max-h-[92dvh] w-full max-w-md animate-fade-up overflow-y-auto !rounded-b-none !bg-[var(--panel)] p-6 sm:!rounded-3xl">
+            <button onClick={close} className="absolute right-4 top-4 rounded-lg p-2 hover:bg-[var(--tint-2)]"><X className="h-5 w-5" /></button>
             {done ? (
               <div className="py-6 text-center">
                 <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-300" />
@@ -55,7 +55,7 @@ export function Checkout({ tenantId, items, cycle, pay, bn, label, primary = tru
                 </ul>
                 <div className="flex gap-2"><input value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder={bn ? "কুপন কোড" : "Coupon code"} className="field-input !py-2.5" />
                   <button type="button" onClick={() => start(coupon)} className="btn-ghost !py-2.5">{bn ? "প্রয়োগ" : "Apply"}</button></div>
-                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm">
+                <div className="rounded-2xl border border-[var(--line)] bg-[var(--tint)] p-4 text-sm">
                   <p className="font-semibold">{bn ? "যেভাবে পেমেন্ট করবেন" : "How to pay"}</p>
                   {pay.bkash && <p className="mt-2">bKash: <b>{pay.bkash}</b></p>}
                   {pay.nagad && <p>Nagad: <b>{pay.nagad}</b></p>}
@@ -63,7 +63,7 @@ export function Checkout({ tenantId, items, cycle, pay, bn, label, primary = tru
                   <p className="mt-2 text-xs text-slate-500">{bn ? pay.note_bn : pay.note_en}</p>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
-                  {["bkash", "nagad", "bank"].map((m) => <button type="button" key={m} onClick={() => setMethod(m)} className={`rounded-2xl border px-3 py-2.5 text-sm font-semibold capitalize transition ${method === m ? "border-[var(--brand)] bg-brand-soft text-brand" : "border-white/10 text-slate-600"}`}>{m === "bkash" ? "bKash" : m}</button>)}
+                  {["bkash", "nagad", "bank"].map((m) => <button type="button" key={m} onClick={() => setMethod(m)} className={`rounded-2xl border px-3 py-2.5 text-sm font-semibold capitalize transition ${method === m ? "border-[var(--brand)] bg-brand-soft text-brand" : "border-[var(--line)] text-slate-600"}`}>{m === "bkash" ? "bKash" : m}</button>)}
                 </div>
                 <label className="block"><span className="text-sm font-semibold text-slate-700">{bn ? "ট্রানজেকশন আইডি / রেফারেন্স" : "Transaction ID / reference"}</span>
                   <input required minLength={4} value={ref} onChange={(e) => setRef(e.target.value)} className="field-input mt-1.5" placeholder="8N7A6D5C4B" /></label>

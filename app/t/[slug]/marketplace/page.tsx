@@ -25,7 +25,7 @@ export default async function Marketplace({ params }: { params: Promise<{ slug: 
   const groups = [["module", bn ? "মডিউল" : "Modules"], ["addon", bn ? "অ্যাড-অন" : "Add-ons"], ["expert_service", bn ? "এক্সপার্ট সার্ভিস" : "Expert services"]] as const;
   const state = (code: string, plans: string[]) => ent?.services.includes(code) ? (plans.includes(ent.plan) ? "included" : "active") : ent?.pending.includes(code) ? "pending" : "off";
   const badge: Record<string, [string, string, string]> = { included: ["প্ল্যানে আছে", "In your plan", "bg-emerald-400/15 text-emerald-300"], active: ["চালু", "Active", "bg-emerald-400/15 text-emerald-300"],
-    pending: ["অপেক্ষমাণ", "Pending", "bg-brand-soft text-brand"], off: ["চালু নেই", "Not active", "bg-white/[0.06] text-slate-600"] };
+    pending: ["অপেক্ষমাণ", "Pending", "bg-brand-soft text-brand"], off: ["চালু নেই", "Not active", "bg-[var(--tint)] text-slate-600"] };
   return (
     <PortalShell tenant={ctx.tenant} base={ctx.base} role={ctx.role} userName={ctx.userName} locale={ctx.locale} active="marketplace">
       <div className="mx-auto max-w-7xl space-y-10">

@@ -37,7 +37,7 @@ export default async function Pricing({ params }: { params: Promise<{ locale: st
           <h2 className="section-title text-center">{t.compare}</h2>
           <div className="card reveal mt-10 overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="bg-white/[0.04]">
+              <thead className="bg-[var(--tint)]">
                 <tr>
                   <th className="px-6 py-4 font-semibold text-slate-500">{t.feature}</th>
                   {catalog.plans.map((p) => <th key={p.code} className="px-6 py-4 text-center text-base font-bold">{pick(p, "name", locale)}</th>)}

@@ -19,8 +19,8 @@ export function BrandPlayground({ label, agency }: { label: string; agency: stri
     <div style={themeVars(p)} className="transition-colors">
       <div className="card overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 text-white transition-colors duration-500" style={{ backgroundImage: "linear-gradient(135deg,var(--brand),var(--brand-2))" }}>
-          <div className="flex items-center gap-2.5"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 text-xs font-bold">SV</span><span className="font-semibold">{agency}</span></div>
-          <span className="rounded-full bg-white/20 px-3 py-1 text-xs">sylhet-visa.clickmarketingtools.com</span>
+          <div className="flex items-center gap-2.5"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--tint-2)] text-xs font-bold">SV</span><span className="font-semibold">{agency}</span></div>
+          <span className="rounded-full bg-[var(--tint-2)] px-3 py-1 text-xs">sylhet-visa.clickmarketingtools.com</span>
         </div>
         <div className="grid grid-cols-3 gap-3 p-5">
           {[[FileText, "68%"], [Upload, "4/5"], [Wallet, "৳12k"]].map(([I, v], i) => {

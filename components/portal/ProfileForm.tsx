@@ -36,7 +36,7 @@ export function ProfileForm({ userId, clientId, initial, bn, email }: { userId: 
         {clientId && <>{field("passport_no", bn ? "পাসপোর্ট নং" : "Passport no.")}{field("passport_expiry", bn ? "পাসপোর্টের মেয়াদ" : "Passport expiry", "date")}
           {field("date_of_birth", bn ? "জন্ম তারিখ" : "Date of birth", "date")}{field("address", bn ? "ঠিকানা" : "Address", "textarea", true)}</>}
         <label className="block"><span className="text-sm font-semibold text-slate-700">{bn ? "ভাষা" : "Language"}</span>
-          <select value={f.locale ?? "bn"} onChange={(e) => setF({ ...f, locale: e.target.value })} className="field-input mt-1.5"><option value="bn" className="bg-[#14101a]">বাংলা</option><option value="en" className="bg-[#14101a]">English</option></select></label>
+          <select value={f.locale ?? "bn"} onChange={(e) => setF({ ...f, locale: e.target.value })} className="field-input mt-1.5"><option value="bn" className="bg-[var(--option)]">বাংলা</option><option value="en" className="bg-[var(--option)]">English</option></select></label>
         <label className="block"><span className="text-sm font-semibold text-slate-700">{bn ? "নতুন পাসওয়ার্ড (ঐচ্ছিক)" : "New password (optional)"}</span>
           <input type="password" minLength={8} value={pw} onChange={(e) => setPw(e.target.value)} className="field-input mt-1.5" autoComplete="new-password" /></label>
       </section>

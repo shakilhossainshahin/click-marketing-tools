@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { Logo } from "@/components/Logo";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 /** Split auth layout: brand panel (desktop) + form card. Mobile-first: on phones the form fills the screen. */
 export function AuthShell({ title, sub, perks, children, footer, home = "/", brand }: {
@@ -10,12 +11,11 @@ export function AuthShell({ title, sub, perks, children, footer, home = "/", bra
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_1.05fr]">
       <aside className="relative hidden overflow-hidden p-12 text-white lg:flex lg:flex-col lg:justify-between" style={{ backgroundImage: "linear-gradient(150deg,color-mix(in oklab,var(--brand) 55%,#120700),color-mix(in oklab,var(--accent) 35%,#07060a))" }}>
-        <div className="grid-bg pointer-events-none absolute inset-0" />
         <Link href={home} className="relative">
           {brand ? (
             <span className="flex items-center gap-3">
-              {brand.logo ? <img src={brand.logo} alt="" className="h-10 w-10 rounded-xl bg-white/[0.05] object-contain p-1" />
-                : <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 font-bold">{brand.initials}</span>}
+              {brand.logo ? <img src={brand.logo} alt="" className="h-10 w-10 rounded-xl bg-[var(--tint)] object-contain p-1" />
+                : <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--tint-2)] font-bold">{brand.initials}</span>}
               <span className="text-lg font-bold">{brand.name}</span>
             </span>
           ) : <Logo light />}
@@ -29,8 +29,9 @@ export function AuthShell({ title, sub, perks, children, footer, home = "/", bra
         <p className="relative text-xs text-white/60">© {new Date().getFullYear()}</p>
       </aside>
       <main className="flex flex-col">
-        <div className="flex items-center justify-between px-5 py-4 lg:hidden">
-          <Link href={home}>{brand ? <span className="font-bold">{brand.name}</span> : <Logo />}</Link>
+        <div className="flex items-center justify-between px-5 py-4">
+          <Link href={home} className="lg:invisible">{brand ? <span className="font-bold">{brand.name}</span> : <Logo />}</Link>
+          <ThemeToggle />
         </div>
         <div className="flex flex-1 items-start justify-center px-5 pb-12 pt-4 sm:items-center sm:px-8">
           <div className="card w-full max-w-md animate-fade-up p-6 sm:p-8">

@@ -20,14 +20,14 @@ export function ClientFiles({ apps, bn, agency }: { apps: App[]; bn: boolean; ag
         const events = [...(a.application_events ?? [])].sort((x, y) => y.created_at.localeCompare(x.created_at));
         return (
           <section key={a.id} className="card overflow-hidden">
-            <div className="flex flex-col gap-2 border-b border-white/10 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-2 border-b border-[var(--line)] p-5 sm:flex-row sm:items-center sm:justify-between">
               <div><p className="font-mono text-xs text-slate-500">{a.file_no}</p><p className="text-xl font-extrabold">{a.destination_country}{a.visa_type ? ` · ${a.visa_type}` : ""}</p></div>
               <span className="w-fit rounded-full bg-brand-soft px-3 py-1 text-sm font-semibold text-brand shadow-[0_0_20px_-8px_var(--brand)]">{stageLabel(a.stage, bn)}</span>
             </div>
             <div className="p-5">
               <ol className="grid grid-cols-7 gap-1.5">
                 {FLOW.map((s, i) => (
-                  <li key={s.value}><div className={`h-2 rounded-full ${done || i <= idx ? "bg-brand shadow-[0_0_10px_var(--brand)]" : "bg-white/10"}`} />
+                  <li key={s.value}><div className={`h-2 rounded-full ${done || i <= idx ? "bg-brand shadow-[0_0_10px_var(--brand)]" : "bg-[var(--tint-2)]"}`} />
                     <p className={`mt-2 hidden text-center text-[11px] sm:block ${done || i <= idx ? "font-semibold text-brand" : "text-slate-500"}`}>{bn ? s.label[0] : s.label[1]}</p></li>
                 ))}
               </ol>
@@ -36,7 +36,7 @@ export function ClientFiles({ apps, bn, agency }: { apps: App[]; bn: boolean; ag
                 {a.expected_departure && <p><span className="text-slate-500">{bn ? "সম্ভাব্য ফ্লাইট" : "Expected departure"}: </span><b>{new Date(a.expected_departure).toLocaleDateString(bn ? "bn-BD" : "en-GB")}</b></p>}
               </div>
               {events.length > 0 && (
-                <ul className="mt-5 space-y-3 border-l-2 border-white/10 pl-4">
+                <ul className="mt-5 space-y-3 border-l-2 border-[var(--line)] pl-4">
                   {events.map((e, i) => (
                     <li key={i} className="relative text-sm"><span className="glow-dot absolute -left-[22px] top-1.5 h-2.5 w-2.5 rounded-full bg-brand" />
                       <p className="font-medium">{e.note}</p><p className="text-xs text-slate-500">{new Date(e.created_at).toLocaleString(bn ? "bn-BD" : "en-GB", { dateStyle: "medium", timeStyle: "short" })}</p></li>
@@ -65,7 +65,7 @@ export function ClientPayments({ pays, fee, bn }: { pays: Pay[]; fee: number; bn
       <section className="card p-5">
         <h2 className="font-bold">{bn ? "পেমেন্ট হিস্টরি" : "Payment history"}</h2>
         {pays.length ? (
-          <ul className="mt-3 divide-y divide-white/[0.06]">
+          <ul className="mt-3 divide-y divide-[var(--line-soft)]">
             {pays.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-3 py-3 text-sm">
                 <span className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-soft text-brand"><Wallet className="h-4 w-4" /></span>

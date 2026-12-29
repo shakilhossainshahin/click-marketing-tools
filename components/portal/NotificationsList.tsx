@@ -29,7 +29,7 @@ export function NotificationsList({ initial, tenantId, userId, base, bn }: { ini
           {items.map((n) => (
             <li key={n.id}>
               <a href={n.link ? `${base}${n.link}` : "#"} className={`card card-hover flex items-start gap-4 p-4 ${n.read_at ? "opacity-70" : ""}`}>
-                <span className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${n.read_at ? "bg-white/20" : "glow-dot bg-brand"}`} />
+                <span className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${n.read_at ? "bg-[var(--tint-2)]" : "glow-dot bg-brand"}`} />
                 <span className="min-w-0 flex-1"><span className="block font-semibold">{n.title}</span>{n.body && <span className="block truncate text-sm text-slate-500">{n.body}</span>}</span>
                 <span className="shrink-0 text-xs text-slate-500">{new Date(n.created_at).toLocaleString(bn ? "bn-BD" : "en-GB", { dateStyle: "short", timeStyle: "short" })}</span>
               </a>

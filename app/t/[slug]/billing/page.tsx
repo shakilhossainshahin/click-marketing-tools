@@ -9,7 +9,7 @@ import { requirePortal } from "@/lib/portal";
 
 export const dynamic = "force-dynamic";
 const ST: Record<string, [string, string, string]> = { pending: ["যাচাই হচ্ছে", "Under review", "bg-brand-soft text-brand"], verified: ["যাচাইকৃত", "Verified", "bg-emerald-400/15 text-emerald-300"],
-  failed: ["বাতিল", "Rejected", "bg-red-500/10 text-red-300"], initiated: ["শুরু", "Started", "bg-white/[0.06] text-slate-600"] };
+  failed: ["বাতিল", "Rejected", "bg-red-500/10 text-red-300"], initiated: ["শুরু", "Started", "bg-[var(--tint)] text-slate-600"] };
 
 export default async function Billing({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -41,14 +41,14 @@ export default async function Billing({ params }: { params: Promise<{ slug: stri
         <div className="grid gap-6 lg:grid-cols-2">
           <section className="card p-5">
             <h2 className="font-bold">{bn ? "পেমেন্ট" : "Payments"}</h2>
-            {payments?.length ? <ul className="mt-3 divide-y divide-white/[0.06]">{payments.map((p) => { const s = ST[p.status] ?? ST.initiated; return (
+            {payments?.length ? <ul className="mt-3 divide-y divide-[var(--line-soft)]">{payments.map((p) => { const s = ST[p.status] ?? ST.initiated; return (
               <li key={p.id} className="flex items-center justify-between gap-3 py-3 text-sm"><span className="min-w-0"><span className="block font-semibold">{formatMoney(p.amount, "BDT", loc)}</span><span className="block truncate text-xs text-slate-500">{p.provider_txn_id}</span></span>
                 <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${s[2]}`}>{bn ? s[0] : s[1]}</span></li>); })}</ul>
               : <p className="mt-3 text-sm text-slate-500">{bn ? "এখনো কোনো পেমেন্ট নেই।" : "No payments yet."}</p>}
           </section>
           <section className="card p-5">
             <h2 className="font-bold">{bn ? "ইনভয়েস" : "Invoices"}</h2>
-            {invoices?.length ? <ul className="mt-3 divide-y divide-white/[0.06]">{invoices.map((i) => (
+            {invoices?.length ? <ul className="mt-3 divide-y divide-[var(--line-soft)]">{invoices.map((i) => (
               <li key={i.id} className="flex items-center justify-between py-3 text-sm"><span className="flex items-center gap-2"><Receipt className="h-4 w-4 text-brand" /><b className="font-mono">{i.number}</b></span>
                 <span className="text-xs text-slate-500">{i.issued_at ? new Date(i.issued_at).toLocaleDateString(bn ? "bn-BD" : "en-GB") : ""}</span></li>))}</ul>
               : <p className="mt-3 text-sm text-slate-500">{bn ? "পেমেন্ট যাচাই হলে ইনভয়েস এখানে আসবে।" : "Invoices appear here once a payment is verified."}</p>}

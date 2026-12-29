@@ -63,7 +63,7 @@ export function SettingsForm({ tenant, bn, isOwner }: { tenant: T; bn: boolean; 
           {input("phone", bn ? "ফোন" : "Phone", "tel")}
           {input("email", bn ? "ইমেইল" : "Email", "email")}
           <label className="block"><span className="text-sm font-semibold text-slate-700">{bn ? "পোর্টালের ভাষা" : "Portal language"}</span>
-            <select value={f.locale_default} disabled={!isOwner} onChange={(e) => setF({ ...f, locale_default: e.target.value })} className="field-input mt-1.5"><option value="bn" className="bg-[#14101a]">বাংলা</option><option value="en" className="bg-[#14101a]">English</option></select></label>
+            <select value={f.locale_default} disabled={!isOwner} onChange={(e) => setF({ ...f, locale_default: e.target.value })} className="field-input mt-1.5"><option value="bn" className="bg-[var(--option)]">বাংলা</option><option value="en" className="bg-[var(--option)]">English</option></select></label>
           {isOwner && <div className="flex items-end sm:col-span-2"><button disabled={busy === "save"} className="btn-primary w-full sm:w-auto">{busy === "save" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}{bn ? "সেভ করুন" : "Save changes"}</button></div>}
         </form>
       </div>

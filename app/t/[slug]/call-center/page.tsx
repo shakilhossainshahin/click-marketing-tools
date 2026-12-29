@@ -48,10 +48,10 @@ export default async function CallCenter({ params }: { params: Promise<{ slug: s
       </div>
       <section className="card p-5">
         <div className="flex items-center justify-between"><h2 className="font-bold">{bn ? "সাম্প্রতিক কল" : "Recent calls"}</h2><Link href={`${ctx.base}/calls`} className="text-sm font-semibold text-brand">{bn ? "সব দেখুন" : "View all"}</Link></div>
-        {recent?.length ? <ul className="mt-3 divide-y divide-white/[0.06]">{recent.map((c) => {
+        {recent?.length ? <ul className="mt-3 divide-y divide-[var(--line-soft)]">{recent.map((c) => {
           const who = (c.crm_leads as unknown as { full_name: string } | null)?.full_name ?? (c.clients as unknown as { full_name: string } | null)?.full_name ?? c.phone;
           return <li key={c.id} className="flex items-center justify-between gap-3 py-3 text-sm"><span className="min-w-0"><span className="block truncate font-semibold">{who}</span><span className="text-xs text-slate-500">{c.phone} · {(c.call_agents as unknown as { name: string } | null)?.name ?? "—"}</span></span>
-            <span className="shrink-0 rounded-full bg-white/[0.06] px-2.5 py-1 text-xs font-semibold capitalize">{c.status.replace("_", " ")}</span></li>; })}</ul>
+            <span className="shrink-0 rounded-full bg-[var(--tint)] px-2.5 py-1 text-xs font-semibold capitalize">{c.status.replace("_", " ")}</span></li>; })}</ul>
           : <p className="mt-3 text-sm text-slate-500">{bn ? "এখনো কোনো কল নেই — একটি এজেন্ট আর ক্যাম্পেইন বানিয়ে শুরু করুন।" : "No calls yet — create an agent and a campaign to start."}</p>}
       </section>
     </div>

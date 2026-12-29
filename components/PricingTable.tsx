@@ -20,9 +20,9 @@ export function PricingTable({ catalog, locale, t, popular = "growth" }: { catal
         <div className="glass inline-flex items-center !rounded-full p-1 text-sm" role="tablist">
           {(["monthly", "yearly"] as const).map((c) => (
             <button key={c} role="tab" aria-selected={cycle === c} onClick={() => setCycle(c)}
-              className={`flex items-center gap-2 rounded-full px-5 py-2 font-semibold transition ${cycle === c ? "bg-brand text-[#1a0b02] shadow-[0_0_24px_-4px_var(--brand)]" : "text-slate-600 hover:text-ink"}`}>
+              className={`flex items-center gap-2 rounded-full px-5 py-2 font-semibold transition ${cycle === c ? "bg-brand text-[var(--on-brand)] shadow-[0_0_24px_-4px_var(--brand)]" : "text-slate-600 hover:text-ink"}`}>
               {t[c]}
-              {c === "yearly" && maxSave > 0 && <span className={`rounded-full px-2 py-0.5 text-[11px] ${cycle === c ? "bg-white/20" : "bg-emerald-400/15 text-emerald-300"}`}>{fill(t.saveUpTo, { pct: maxSave })}</span>}
+              {c === "yearly" && maxSave > 0 && <span className={`rounded-full px-2 py-0.5 text-[11px] ${cycle === c ? "bg-[var(--tint-2)]" : "bg-emerald-400/15 text-emerald-300"}`}>{fill(t.saveUpTo, { pct: maxSave })}</span>}
             </button>
           ))}
         </div>
