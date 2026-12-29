@@ -1,7 +1,7 @@
 "use client";
 import { Check, Loader2, Plus, Save, Trash2, X } from "lucide-react";
 import { useState } from "react";
-import type { VisaConfig, VisaDoc } from "@/components/visa/VisaCheck";
+import type { VisaConfig, VisaDoc } from "@/lib/visa";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
 const TYPES: [string, string][] = [["work", "Work"], ["student", "Student"], ["visit", "Visit"]];

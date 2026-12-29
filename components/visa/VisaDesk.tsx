@@ -3,7 +3,8 @@ import { ArrowUpRight, ChevronDown, Loader2, Plus, Save, ShieldCheck, UserPlus, 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { VERDICT, VISA_TYPES, VisaCheck, type Verdict } from "@/components/visa/VisaCheck";
+import { VisaCheck } from "@/components/visa/VisaCheck";
+import { VERDICT, VISA_TYPES, type Verdict } from "@/lib/visa";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
 export type VisaRow = {

@@ -1,6 +1,6 @@
 import { ShieldCheck } from "lucide-react";
 import { AdminActions } from "@/components/admin/AdminActions";
-import type { VisaConfig } from "@/components/visa/VisaCheck";
+import type { VisaConfig } from "@/lib/visa";
 import { VisaChecklistEditor } from "@/components/visa/VisaChecklistEditor";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { LoginForm } from "@/components/auth/LoginForm";
