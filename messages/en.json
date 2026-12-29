@@ -1,0 +1,21 @@
+{
+  "brand": "Click Marketing Tools",
+  "nav": { "features": "Features", "services": "Services", "pricing": "Pricing", "how": "How it works", "faq": "FAQ", "contact": "Contact", "login": "Login", "start": "Start free", "switch": "বাংলা" },
+  "hero": { "title": "One AI-powered app to run your whole visa agency — under your own brand", "subtitle": "CRM, client portal, sub-agents, visa desk, ticketing, accounting and AI, in one installable app with your agency's name and logo.", "cta": "Start free", "secondary": "See pricing" },
+  "benefits": [
+    { "title": "Your own branded portal", "body": "Get yourname.clickmarketingtools.com the moment you register." },
+    { "title": "Pay only for what you use", "body": "Activate modules and expert services monthly or yearly." },
+    { "title": "AI Guide built in", "body": "An assistant that walks your team through setup and daily work." }
+  ],
+  "features": { "title": "Everything your agency needs", "expert": "Expert services", "expertNote": "Requested in the app, reviewed by our team, then activated." },
+  "how": { "title": "How it works", "steps": ["Register", "Your portal is ready", "Install the app", "Activate services"] },
+  "pricing": {
+    "title": "Simple pricing", "subtitle": "Prices come straight from our catalogue. Change plans any time.",
+    "monthly": "Monthly", "yearly": "Yearly", "perMonth": "/month", "perYear": "/year", "save": "Save {pct}%",
+    "trial": "{days}-day free trial, no card needed.", "choose": "Choose {plan}", "compare": "Compare plans",
+    "feature": "Feature", "addons": "Add-ons", "expert": "Expert services", "review": "Reviewed and activated by our team", "teaser": "Plans from"
+  },
+  "footer": { "rights": "All rights reserved.", "legal": "Terms · Privacy · Refunds · Acceptable use" },
+  "portal": { "welcome": "Welcome to {name}", "soon": "Your portal is being set up. Sign-in, onboarding and the dashboard arrive in the next steps.", "notFound": "Workspace not found", "notFoundBody": "There's no agency portal at this address.", "register": "Register your agency" },
+  "admin": { "title": "Platform admin", "body": "Internal tools for the Click Marketing Tools team. Sign-in arrives in Step 9." }
+}
