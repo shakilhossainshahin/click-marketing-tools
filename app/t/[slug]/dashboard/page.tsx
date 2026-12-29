@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { QuickLead } from "@/components/portal/QuickLead";
+import { SampleDataButton } from "@/components/portal/SampleDataButton";
 import { SignOutButton } from "@/components/portal/SignOutButton";
 import { TenantNotFound } from "@/components/portal/TenantNotFound";
 import { getAuthText } from "@/lib/authText";
@@ -80,7 +81,10 @@ export default async function Dashboard({ params }: { params: Promise<{ slug: st
             <p className="text-sm font-medium text-slate-500">{tenant.name}</p>
             <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{bn ? `শুভেচ্ছা, ${userName.split(" ")[0]}` : `Hello, ${userName.split(" ")[0]}`} 👋</h1>
           </div>
-          <QuickLead tenantId={tenant.id} bn={bn} />
+          <div className="flex flex-wrap gap-2">
+            {!s.clients && ["tenant_owner", "tenant_admin"].includes(role) && <SampleDataButton tenantId={tenant.id} bn={bn} />}
+            <QuickLead tenantId={tenant.id} bn={bn} />
+          </div>
         </div>
 
         {sub && (
@@ -105,7 +109,7 @@ export default async function Dashboard({ params }: { params: Promise<{ slug: st
 
         <div className="grid gap-6 xl:grid-cols-3">
           <section id="leads" className="card scroll-mt-24 p-5 xl:col-span-2">
-            <div className="flex items-center justify-between"><h2 className="font-bold">{bn ? "সাম্প্রতিক লিড" : "Recent leads"}</h2><Users className="h-5 w-5 text-slate-400" /></div>
+            <div className="flex items-center justify-between"><h2 className="font-bold">{bn ? "সাম্প্রতিক লিড" : "Recent leads"}</h2><Link href={`${base}/leads`} className="text-sm font-semibold text-brand">{bn ? "সব দেখুন" : "View all"}</Link></div>
             {leads?.length ? (
               <ul className="mt-4 divide-y divide-slate-100">
                 {leads.map((l) => (
@@ -142,7 +146,7 @@ export default async function Dashboard({ params }: { params: Promise<{ slug: st
 
         <div className="grid gap-6 xl:grid-cols-3">
           <section id="files" className="card scroll-mt-24 p-5 xl:col-span-2">
-            <h2 className="font-bold">{bn ? "চলমান ভিসা ফাইল" : "Open visa files"}</h2>
+            <div className="flex items-center justify-between"><h2 className="font-bold">{bn ? "চলমান ভিসা ফাইল" : "Open visa files"}</h2><Link href={`${base}/files`} className="text-sm font-semibold text-brand">{bn ? "সব দেখুন" : "View all"}</Link></div>
             {files?.length ? (
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full min-w-[480px] text-left text-sm">

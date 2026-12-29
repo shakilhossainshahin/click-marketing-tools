@@ -1,12 +1,9 @@
-import { Sparkles } from "lucide-react";
-
-export function Logo({ name = "Click Marketing Tools", light = false }: { name?: string; light?: boolean }) {
+/** Brand mark: the uploaded logo with a soft neon glow + wordmark. */
+export function Logo({ name = "Click Marketing Tools", light = false, size = 36 }: { name?: string; light?: boolean; size?: number }) {
   return (
     <span className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-md"
-        style={{ backgroundImage: "linear-gradient(135deg, var(--brand), var(--brand-2))" }}>
-        <Sparkles className="h-5 w-5" />
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/logo-96.png" alt="" width={size} height={size} className="rounded-xl shadow-[0_0_22px_-4px_var(--brand)]" style={{ width: size, height: size }} />
       <span className={`text-[15px] font-extrabold tracking-tight ${light ? "text-white" : "text-ink"}`}>{name}</span>
     </span>
   );

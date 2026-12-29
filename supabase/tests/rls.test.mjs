@@ -90,7 +90,7 @@ check('file number generated', /^F-\d{4}-\d{5}$/.test(app.file_no));
 await q(`insert into application_events (tenant_id, application_id, stage, note, visible_to_client) values ($1,$2,'documents','Send passport',true),($1,$2,'documents','internal',false)`, [reg.tenant_id, app.id]);
 await as(C);
 check('client sees own application', (await q(`select count(*)::int c from applications`))[0].c === 1);
-check('client sees only visible events', (await q(`select count(*)::int c from application_events`))[0].c === 1);
+check('client sees only visible events', (await q(`select count(*)::int c from application_events where not visible_to_client`))[0].c === 0 && (await q(`select count(*)::int c from application_events`))[0].c >= 1);
 await as(C2);
 await q(`select * from join_as_client('sylhet-visa','Client Two',null)`);
 check('other client cannot see first client file', (await q(`select count(*)::int c from applications`))[0].c === 0);
@@ -102,5 +102,45 @@ check('anon gets public branding via tenant_public', (await q(`select name from 
 let anonBlocked = false; try { await q(`select * from register_agency('x','xyz-ab','x','x')`); } catch { anonBlocked = true; }
 check('anon cannot register_agency', anonBlocked);
 await db.exec(`reset role;`);
+
+// ---------- connections (migration 5) ----------
+await as(O);
+const T = reg.tenant_id;
+const ev0 = (await q(`select count(*)::int c from application_events where application_id=$1`, [app.id]))[0].c;
+await q(`update applications set stage='medical' where id=$1`, [app.id]);
+check('stage change adds timeline event', (await q(`select count(*)::int c from application_events where application_id=$1`, [app.id]))[0].c === ev0 + 1);
+await q(`insert into client_payments (tenant_id, client_id, application_id, amount, method) values ($1,$2,$3,500000,'bkash')`, [T, j.client_id, app.id]);
+const led = (await q(`select sum(debit)::int d, sum(credit)::int c from ledger_entries where tenant_id=$1 and ref_type='client_payment'`, [T]))[0];
+check('payment posts balanced ledger entries', led.d === 500000 && led.c === 500000);
+const lead = (await q(`insert into crm_leads (tenant_id, full_name, phone) values ($1,'Lead To Convert','+880') returning id`, [T]))[0];
+const newClient = (await q(`select convert_lead($1) id`, [lead.id]))[0].id;
+check('convert_lead creates client + marks lead', !!newClient && (await q(`select status from crm_leads where id=$1`, [lead.id]))[0].status === 'converted');
+check('first lead ticks onboarding', (await q(`select completed_at from onboarding_progress where tenant_id=$1 and step_key='first_lead'`, [T]))[0].completed_at !== null);
+const sa = (await q(`insert into sub_agents (tenant_id, name, commission_type, commission_value) values ($1,'Agent X','percent',10) returning id`, [T]))[0];
+const app2 = (await q(`insert into applications (tenant_id, client_id, destination_country, sub_agent_id, total_fee) values ($1,$2,'Qatar',$3,1000000) returning id`, [T, newClient, sa.id]))[0];
+await q(`update applications set stage='departed' where id=$1`, [app2.id]);
+check('finished file creates sub-agent commission', (await q(`select amount::int a from commissions where application_id=$1`, [app2.id]))[0]?.a === 100000);
+await q(`update tenants set brand_primary='#ff7a1a' where id=$1`, [T]);
+check('branding change ticks onboarding', (await q(`select completed_at from onboarding_progress where tenant_id=$1 and step_key='branding'`, [T]))[0].completed_at !== null);
+const inv = (await q(`insert into invitations (tenant_id, email, role) values ($1,'client2@x.com','staff') returning token`, [T]))[0];
+await q(`select seed_sample_data($1)`, [T]);
+check('sample data loads', (await q(`select count(*)::int c from clients where tenant_id=$1 and notes='sample'`, [T]))[0].c === 3);
+await q(`select seed_sample_data($1)`, [T]);
+check('sample data is idempotent', (await q(`select count(*)::int c from clients where tenant_id=$1 and notes='sample'`, [T]))[0].c === 3);
+check('audit log records changes', (await q(`select count(*)::int c from audit_logs where tenant_id=$1 and entity='applications'`, [T]))[0].c > 0);
+await as(C2);
+const acc = (await q(`select * from accept_invitation($1)`, [inv.token]))[0];
+check('invitation accepted -> staff membership', acc.role === 'staff');
+check('invited staff now sees agency clients', (await q(`select count(*)::int c from clients where tenant_id=$1`, [T]))[0].c >= 4);
+await as(C);
+let notStaff = false; try { await q(`select convert_lead($1)`, [lead.id]); } catch { notStaff = true; }
+check('client cannot convert leads', notStaff);
+check('client got stage notification', (await q(`select count(*)::int c from notifications where type='application_stage'`))[0].c >= 1);
+await db.exec(`reset role;`);
+
+// ---------- deleting a whole agency works (cascades + audit) ----------
+await db.exec(`reset role;`);
+let delOk = true; try { await q(`delete from tenants where id=$1`, [T]); } catch (e) { delOk = false; console.log(e.message); }
+check('agency with data can be deleted', delOk && (await q(`select count(*)::int c from clients where tenant_id=$1`, [T]))[0].c === 0);
 
 console.log(fail ? `${fail} FAILED` : 'ALL PASSED'); process.exit(fail ? 1 : 0);

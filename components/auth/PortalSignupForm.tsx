@@ -7,7 +7,7 @@ import { apiPost } from "@/lib/links";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
 /** A client of the agency creates an account on the agency's portal. */
-export function PortalSignupForm({ t, slug, base, locale }: { t: AuthText; slug: string; base: string; locale: string }) {
+export function PortalSignupForm({ t, slug, base, locale, redirectTo }: { t: AuthText; slug: string; base: string; locale: string; redirectTo?: string }) {
   const [f, setF] = useState({ name: "", phone: "+880", email: "", password: "" });
   const [busy, setBusy] = useState(false); const [error, setError] = useState<string | null>(null);
   const set = (k: keyof typeof f, v: string) => setF((x) => ({ ...x, [k]: v }));
@@ -25,6 +25,7 @@ export function PortalSignupForm({ t, slug, base, locale }: { t: AuthText; slug:
       }
       if (err) { setError(err.message); return; }
       if (!data.session) { setError(t.errors.confirm); return; }
+      if (redirectTo) { window.location.href = redirectTo; return; }
       const res = await apiPost("/portal/join", { slug, full_name: f.name, phone: f.phone }, data.session.access_token);
       if (!res.ok) { setError(t.errors.generic); return; }
       window.location.href = `${base}/dashboard`;
