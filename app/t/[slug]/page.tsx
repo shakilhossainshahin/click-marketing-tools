@@ -1,14 +1,15 @@
-import { headers } from "next/headers";
 import { api } from "@/lib/api";
 import { getMessages } from "@/lib/i18n";
 import { fill } from "@/lib/t";
+
+// Reads live data from the API, so render per request (never at build time).
+export const dynamic = "force-dynamic";
 
 const ROOT = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "clickmarketingtools.com";
 
 /** Tenant portal entry (white-labelled). Tenant is resolved on the server from the slug, never from the client. */
 export default async function Portal({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  await headers(); // render per request
   const res = await api.resolveTenant(`${slug}.${ROOT}`);
   const tenant = res.tenant;
   const t = getMessages(tenant?.locale_default ?? "bn").portal;

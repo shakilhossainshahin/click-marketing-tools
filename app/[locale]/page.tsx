@@ -3,6 +3,9 @@ import { api } from "@/lib/api";
 import { getMessages, pick } from "@/lib/i18n";
 import { formatMoney } from "@/lib/money";
 
+// Reads live data from the API, so render per request (never at build time).
+export const dynamic = "force-dynamic";
+
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = getMessages(locale);

@@ -1,10 +1,6 @@
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
-import { getMessages, isLocale, locales } from "@/lib/i18n";
-
-export function generateStaticParams() {
-  return locales.map((locale) => ({ locale }));
-}
+import { getMessages, isLocale } from "@/lib/i18n";
 
 export default async function MarketingLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
