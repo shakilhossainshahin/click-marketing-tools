@@ -16,15 +16,23 @@ export function Effects() {
     document.documentElement.classList.add("fx-ready");
     const scan = () => document.querySelectorAll(".reveal:not(.is-visible)").forEach((el) => io.observe(el));
     scan();
-    const mo = new MutationObserver(scan); mo.observe(document.body, { childList: true, subtree: true });
-    const move = (ev: PointerEvent) => {
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(scan, 120); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    let raf = 0, last: PointerEvent | null = null;
+    const apply = () => {
+      raf = 0; const ev = last; if (!ev) return;
       const card = (ev.target as HTMLElement | null)?.closest?.(".card") as HTMLElement | null;
       if (!card) return;
       const r = card.getBoundingClientRect();
       card.style.setProperty("--mx", `${ev.clientX - r.left}px`); card.style.setProperty("--my", `${ev.clientY - r.top}px`);
     };
-    window.addEventListener("pointermove", move, { passive: true });
-    return () => { io.disconnect(); mo.disconnect(); window.removeEventListener("pointermove", move); };
+    const fine = window.matchMedia("(pointer: fine)").matches; // no cursor light work on touch screens
+    const move = (ev: PointerEvent) => { last = ev; if (!raf) raf = requestAnimationFrame(apply); };
+    if (fine) window.addEventListener("pointermove", move, { passive: true });
+    const vis = () => document.documentElement.classList.toggle("tab-hidden", document.hidden);
+    document.addEventListener("visibilitychange", vis);
+    return () => { io.disconnect(); mo.disconnect(); clearTimeout(t); cancelAnimationFrame(raf); window.removeEventListener("pointermove", move); document.removeEventListener("visibilitychange", vis); };
   }, [path]);
   return null;
 }

@@ -4,7 +4,7 @@ import { DispatchButton } from "@/components/portal/DispatchButton";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { TenantNotFound } from "@/components/portal/TenantNotFound";
 import { UpgradeCard } from "@/components/portal/UpgradeCard";
-import { getEntitlements } from "@/lib/entitlements";
+import type { PayInfo } from "@/components/portal/Checkout";
 import { requirePortal } from "@/lib/portal";
 
 export const dynamic = "force-dynamic";
@@ -16,8 +16,10 @@ export default async function CallCenter({ params }: { params: Promise<{ slug: s
   if (!ctx) return <TenantNotFound slug={slug} />;
   const bn = ctx.locale === "bn";
   const shell = (c: React.ReactNode) => <PortalShell tenant={ctx.tenant} base={ctx.base} role={ctx.role} userName={ctx.userName} locale={ctx.locale} active="call-center">{c}</PortalShell>;
-  const { locked } = await getEntitlements(ctx.tenant.id);
-  if (locked.has("call-center")) return shell(<UpgradeCard base={ctx.base} bn={bn} title={bn ? "এআই ভয়েস কল সেন্টার" : "AI voice call center"} plans={["Pro"]} />);
+  if (ctx.locked.has("call-center")) {
+    const { data: pay } = await ctx.sb.from("platform_settings").select("value").eq("key", "payment_instructions").maybeSingle();
+    return shell(<UpgradeCard base={ctx.base} bn={bn} title={bn ? "এআই ভয়েস কল সেন্টার" : "AI voice call center"} unlock={ctx.unlock["call-center"]} tenantId={ctx.tenant.id} pay={(pay?.value ?? {}) as PayInfo} canBuy={["tenant_owner", "tenant_admin"].includes(ctx.role)} />);
+  }
   const [{ data: stats }, { data: tel }, { data: recent }] = await Promise.all([
     ctx.sb.rpc("call_stats", { p_tenant: ctx.tenant.id }),
     ctx.sb.from("telephony_settings").select("provider,from_number,status").eq("tenant_id", ctx.tenant.id).maybeSingle(),

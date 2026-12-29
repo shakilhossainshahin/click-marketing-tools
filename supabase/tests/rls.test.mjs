@@ -24,6 +24,7 @@ await db.exec(stub);
 for (const f of fs.readdirSync(`${root}/migrations`).sort()) { await db.exec(fs.readFileSync(`${root}/migrations/${f}`, 'utf8')); console.log('migrated', f); }
 await db.exec(`insert into auth.users (id,email) values ('00000000-0000-0000-0000-0000000000a1','demo@clickmarketingtools.com'),('00000000-0000-0000-0000-0000000000b1','b@x.com');`);
 await db.exec(fs.readFileSync(`${root}/seed.sql`, 'utf8')); console.log('seeded');
+await db.exec(`update platform_settings set value = jsonb_set(value, '{trial_unlocks_all}', 'true') where key='billing'`);
 const q = async (sql, p) => (await db.query(sql, p)).rows;
 const A = '00000000-0000-0000-0000-0000000000a1', B = '00000000-0000-0000-0000-0000000000b1';
 const tB = (await q(`select provision_tenant($1,'Agency B','agency-b','b@x.com','+880','BD',0,'pro') as id`, [B]))[0].id;
@@ -209,6 +210,30 @@ check('re-queue does not duplicate', (await q(`select queue_campaign($1) n`, [cm
 check('call stats', (await q(`select call_stats($1) s`, [wt]))[0].s.queued === 2);
 await as(O);
 check('other agency cannot see these calls', (await q(`select count(*)::int c from calls where tenant_id=$1`, [wt]))[0].c === 0);
+await db.exec(`reset role;`);
+
+// ---------- plan enforcement + portal context (migration 9) ----------
+await db.exec(`reset role; update platform_settings set value = jsonb_set(value, '{trial_unlocks_all}', 'false') where key='billing'`);
+const G = '00000000-0000-0000-0000-0000000000b9';
+await db.exec(`insert into auth.users (id,email) values ('${G}','gate@x.com')`);
+await as(G);
+const gt = (await q(`select * from register_agency('Gate Agency','gate-agency','Gate','+880')`))[0].tenant_id;
+const pc = (await q(`select portal_context('gate-agency') c`))[0].c;
+check('portal_context: role + plan in one call', pc.role === 'tenant_owner' && pc.plan === 'starter' && pc.tenant.slug === 'gate-agency');
+check('starter: accounts, sub-agents, call center locked', ['accounts','sub-agents','call-center','tasks'].every((m) => pc.locked.includes(m)) && !pc.locked.includes('leads'));
+check('unlock info says which plans', pc.unlock['accounts'].plans.includes('growth'));
+let blocked2 = false; try { await q(`insert into expenses (tenant_id, category, amount) values ($1,'Rent',1000)`, [gt]); } catch { blocked2 = true; }
+check('locked module blocked in database (expenses on starter)', blocked2);
+await q(`insert into crm_leads (tenant_id, full_name) values ($1,'Allowed lead')`, [gt]);
+check('starter module still works (leads)', (await q(`select count(*)::int c from crm_leads where tenant_id=$1`, [gt]))[0].c === 1);
+await db.exec(`reset role; insert into service_activations (tenant_id, service_code, status, current_period_end) values ('${gt}','erp','active', now() + interval '30 days')`);
+await as(G);
+await q(`insert into expenses (tenant_id, category, amount) values ($1,'Rent',1000)`, [gt]);
+check('ERP add-on subscribed -> expenses unlocked', (await q(`select count(*)::int c from expenses where tenant_id=$1`, [gt]))[0].c === 1);
+check('portal_context updates locks after add-on', !(await q(`select portal_context('gate-agency') c`))[0].c.locked.includes('accounts'));
+await db.exec(`reset role; set role anon; select set_config('request.jwt.claim.sub','',false);`);
+const anonPc = (await q(`select portal_context('gate-agency') c`))[0].c;
+check('anon portal_context: branding only, no role', anonPc.role === null && anonPc.tenant.name === 'Gate Agency');
 await db.exec(`reset role;`);
 
 console.log(fail ? `${fail} FAILED` : 'ALL PASSED'); process.exit(fail ? 1 : 0);

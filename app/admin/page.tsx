@@ -7,6 +7,7 @@ import { SignOutButton } from "@/components/portal/SignOutButton";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { getAuthText } from "@/lib/authText";
 import { formatMoney } from "@/lib/money";
+import { headers } from "next/headers";
 import { supabaseServer } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +31,8 @@ export default async function Admin() {
     sb.from("tenants").select("id,name,slug,status,created_at").order("created_at", { ascending: false }).limit(20),
   ]);
   const s = (stats ?? {}) as Record<string, number>;
+  const h = await headers(); const host = h.get("x-forwarded-host") ?? h.get("host") ?? ""; const local = /localhost|127\.0\.0\.1/.test(host);
+  const conn = await fetch(`${local ? "http://127.0.0.1:8000" : `https://${host}`}/api/py/integrations/status`, { cache: "no-store" }).then((r) => r.json()).catch(() => ({})) as Record<string, { label: string; connected: boolean; needs: string[] }>;
   return (
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
       <header className="flex items-center justify-between"><span className="flex items-center gap-3"><Logo /><span className="eyebrow"><ShieldCheck className="h-3.5 w-3.5" />Admin</span></span><span className="flex gap-1"><ThemeToggle /><SignOutButton compact label="Sign out" to="/admin" /></span></header>
@@ -37,6 +40,13 @@ export default async function Admin() {
         {[["Agencies", s.tenants], ["On trial", s.trialing], ["Paying", s.active], ["Revenue this month", formatMoney(s.revenue_month ?? 0, "BDT", "en")]].map(([l, v]) => (
           <div key={String(l)} className="card p-5"><p className="text-sm text-slate-500">{l}</p><p className="text-gradient mt-2 text-3xl font-extrabold">{v ?? 0}</p></div>))}
       </div>
+      <section className="card p-5">
+        <h2 className="font-bold">Connections</h2>
+        <p className="mt-1 text-sm text-slate-500">Each switches on as soon as its keys are added in Vercel → Settings → Environment Variables (see docs/ENVIRONMENT.md).</p>
+        <ul className="mt-3 grid gap-2 sm:grid-cols-2">{Object.entries(conn).map(([k, c]) => (
+          <li key={k} className="flex items-start justify-between gap-3 rounded-2xl border border-[var(--line)] p-3 text-sm"><span><b>{c.label}</b>{!c.connected && <span className="block font-mono text-xs text-slate-500">{c.needs.join(", ")}</span>}</span>
+            <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${c.connected ? "bg-emerald-400/15 text-emerald-300" : "bg-brand-soft text-brand"}`}>{c.connected ? "Connected" : "Not connected"}</span></li>))}</ul>
+      </section>
       <section className="card p-5">
         <h2 className="font-bold">Payments to verify · {pays?.length ?? 0}</h2>
         {pays?.length ? <ul className="mt-3 divide-y divide-[var(--line-soft)]">{pays.map((p) => {

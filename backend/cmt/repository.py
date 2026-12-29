@@ -75,44 +75,48 @@ class MissingServerKey(RuntimeError):
 
 
 class SupabaseRepository:
-    """Server-side access. Uses the secret key when set (only ever in the Python backend);
-    with only the publishable key, public reads still work through RLS and writes raise MissingServerKey."""
+    """Server-side access over Supabase's REST API with plain httpx (no heavy SDK import = fast cold starts).
+    Uses the secret key when set; with only the publishable key, public reads work through RLS."""
 
     def __init__(self, settings: Settings) -> None:
-        from supabase import create_client  # imported lazily so tests don't need network
+        import httpx
         self.can_write = settings.can_write
-        key = settings.supabase_secret_key or settings.supabase_publishable_key
-        self.db = create_client(settings.supabase_url, key)
+        key = settings.supabase_secret_key or settings.supabase_publishable_key or ""
+        self.http = httpx.Client(base_url=f"{settings.supabase_url}/rest/v1", timeout=10,
+                                 headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+
+    def _get(self, path: str, params: dict) -> list[dict]:
+        r = self.http.get(path, params=params); r.raise_for_status(); return r.json()
+
+    def _rpc(self, fn: str, args: dict):
+        r = self.http.post(f"/rpc/{fn}", json=args); r.raise_for_status(); return r.json() if r.content else None
 
     def plans(self):
-        return self.db.table("plans").select("*").eq("is_active", True).order("sort").execute().data
+        return self._get("/plans", {"select": "*", "is_active": "eq.true", "order": "sort"})
 
     def services(self):
-        return self.db.table("services").select("*").eq("is_active", True).order("sort").execute().data
+        return self._get("/services", {"select": "*", "is_active": "eq.true", "order": "sort"})
 
     def reserved_slugs(self):
-        return {r["slug"] for r in self.db.table("reserved_slugs").select("slug").execute().data}
+        return {r["slug"] for r in self._get("/reserved_slugs", {"select": "slug"})}
 
     def taken_slugs(self, candidates):
-        if not candidates:
-            return set()
-        rows = self.db.table("tenants").select("slug").in_("slug", candidates).execute().data
-        return {r["slug"] for r in rows}
+        # anon can't list tenants, so ask the database function per candidate
+        return {c for c in candidates if not self._rpc("slug_available", {"candidate": c})}
 
     def tenant_by_slug(self, slug):
-        # tenant_public() is an anon-safe function that only returns branding fields
-        rows = self.db.rpc("tenant_public", {"p_slug": slug}).execute().data
+        rows = self._rpc("tenant_public", {"p_slug": slug}) or []
         return rows[0] if rows else None
 
     def tenant_by_domain(self, domain):
-        rows = self.db.rpc("tenant_public_by_domain", {"p_domain": domain}).execute().data
+        rows = self._rpc("tenant_public_by_domain", {"p_domain": domain}) or []
         return rows[0] if rows else None
 
     def save_lead(self, lead):
-        # submit_contact() is an anon-safe, validated, rate-limited database function, so no server secret is needed
-        self.db.rpc("submit_contact", {"p_name": lead.get("name"), "p_agency": lead.get("agency"), "p_phone": lead.get("phone"),
-                                       "p_email": lead.get("email"), "p_message": lead.get("message"),
-                                       "p_preferred_time": lead.get("preferred_time"), "p_locale": lead.get("locale", "bn")}).execute()
+        # submit_contact() is an anon-safe, validated, rate-limited database function
+        self._rpc("submit_contact", {"p_name": lead.get("name"), "p_agency": lead.get("agency"), "p_phone": lead.get("phone"),
+                                     "p_email": lead.get("email"), "p_message": lead.get("message"),
+                                     "p_preferred_time": lead.get("preferred_time"), "p_locale": lead.get("locale", "bn")})
 
 
 @lru_cache

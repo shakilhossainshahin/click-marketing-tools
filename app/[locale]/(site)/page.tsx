@@ -4,7 +4,7 @@ import { Icon } from "@/components/Icon";
 import { CtaBanner, HomeHero, ModulesGrid, PricingBlock, StatsBand } from "@/components/marketing/Sections";
 import { SITE_PAGES } from "@/lib/sitePages";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300; // cached page, refreshed every 5 minutes
 
 /** Home = overview. Each topic has its own page; tiles lead there. */
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {

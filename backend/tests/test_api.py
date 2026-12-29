@@ -66,3 +66,10 @@ def test_cors_preflight():
 
 def test_dispatch_requires_login():
     assert client.post("/api/py/calls/dispatch", json={"tenant_id": "x"}).status_code == 401
+
+
+def test_integrations_status_and_ai_needs_login():
+    s = client.get("/api/py/integrations/status").json()
+    assert {"ai_guide", "voice", "online_payment", "sms", "email_codes"} <= set(s) and s["ai_guide"]["connected"] is False
+    assert client.post("/api/py/ai/chat", json={"tenant_id": "x", "messages": [{"role": "user", "content": "hi"}]}).status_code == 401
+    assert client.post("/api/py/payments/sslcommerz/init", json={"order_id": "x"}).json() == {"connected": False}

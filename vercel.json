@@ -1,7 +1,18 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "api/index.py": { "includeFiles": "{backend/**,supabase/seed.sql}", "maxDuration": 30 }
+    "api/index.py": {
+      "includeFiles": "{backend/**,supabase/seed.sql}",
+      "maxDuration": 30
+    }
   },
-  "rewrites": [{ "source": "/api/py/:path*", "destination": "/api/index" }]
+  "rewrites": [
+    {
+      "source": "/api/py/:path*",
+      "destination": "/api/index"
+    }
+  ],
+  "regions": [
+    "icn1"
+  ]
 }
