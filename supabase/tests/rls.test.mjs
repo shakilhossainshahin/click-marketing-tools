@@ -143,4 +143,39 @@ await db.exec(`reset role;`);
 let delOk = true; try { await q(`delete from tenants where id=$1`, [T]); } catch (e) { delOk = false; console.log(e.message); }
 check('agency with data can be deleted', delOk && (await q(`select count(*)::int c from clients where tenant_id=$1`, [T]))[0].c === 0);
 
+// ---------- billing & entitlements (migration 7) ----------
+await db.exec(`reset role;`);
+const B2 = '00000000-0000-0000-0000-0000000000e1', ADM = '00000000-0000-0000-0000-0000000000f1';
+await db.exec(`insert into auth.users (id,email) values ('${B2}','billing@x.com'),('${ADM}','admin@x.com'); insert into platform_admins (user_id) values ('${ADM}');`);
+await as(B2);
+const bt = (await q(`select * from register_agency('Billing Agency','billing-agency','Bill','+880')`))[0].tenant_id;
+const ent0 = (await q(`select my_entitlements($1) e`, [bt]))[0].e;
+check('trial unlocks everything', ent0.all_unlocked === true && ent0.status === 'trialing');
+const ord = (await q(`select create_order($1, '[{"type":"plan","code":"growth"},{"type":"service","code":"ai_voice"}]'::jsonb, 'yearly') o`, [bt]))[0].o;
+check('order totals computed on server', ord.total === 4999000 + 2999000 && ord.items.length === 2);
+let badItem = false; try { await q(`select create_order($1, '[{"type":"plan","code":"nope"}]'::jsonb)`, [bt]); } catch { badItem = true; }
+check('unknown plan rejected', badItem);
+const pay = (await q(`select submit_manual_payment($1,'bkash','TRX12345') id`, [ord.order_id]))[0].id;
+check('manual payment pending', (await q(`select status from payments where id=$1`, [pay]))[0].status === 'pending');
+let notAdmin = false; try { await q(`select approve_payment($1)`, [pay]); } catch { notAdmin = true; }
+check('agency cannot approve own payment', notAdmin);
+const svc = (await q(`select request_service($1,'visa_processing','help') id`, [bt]))[0].id;
+check('expert service request pending review', (await q(`select status from service_activations where id=$1`, [svc]))[0].status === 'pending_review');
+await as(ADM);
+await q(`select approve_payment($1)`, [pay]);
+const sub2 = (await q(`select plan_code, status, billing_cycle from subscriptions where tenant_id=$1`, [bt]))[0];
+check('approval activates growth yearly', sub2.plan_code === 'growth' && sub2.status === 'active' && sub2.billing_cycle === 'yearly');
+check('add-on activated + invoice issued', (await q(`select count(*)::int c from service_activations where tenant_id=$1 and service_code='ai_voice' and status='active'`, [bt]))[0].c === 1
+  && (await q(`select count(*)::int c from invoices where tenant_id=$1 and status='paid'`, [bt]))[0].c === 1);
+check('platform_stats works for admin', (await q(`select platform_stats() s`))[0].s.tenants >= 2);
+await as(B2);
+const ent1 = (await q(`select my_entitlements($1) e`, [bt]))[0].e;
+check('entitlements reflect growth + add-on', ent1.all_unlocked === false && ent1.services.includes('erp') && ent1.services.includes('ai_voice') && !ent1.services.includes('multi_branch'));
+await db.exec(`reset role; select set_config('request.jwt.claim.sub','',false); set role anon;`);
+await q(`select submit_contact('Rahim','Dhaka Visa','+880171','','Need a demo')`);
+let badContact = false; try { await q(`select submit_contact('R','','','','x')`); } catch { badContact = true; }
+check('anon contact form saves + validates', badContact);
+await db.exec(`reset role;`);
+check('contact lead stored', (await q(`select count(*)::int c from leads where name='Rahim'`))[0].c === 1);
+
 console.log(fail ? `${fail} FAILED` : 'ALL PASSED'); process.exit(fail ? 1 : 0);

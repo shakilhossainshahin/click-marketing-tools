@@ -109,9 +109,10 @@ class SupabaseRepository:
         return rows[0] if rows else None
 
     def save_lead(self, lead):
-        if not self.can_write:
-            raise MissingServerKey("SUPABASE_SECRET_KEY is not set")
-        self.db.table("leads").insert(lead).execute()
+        # submit_contact() is an anon-safe, validated, rate-limited database function, so no server secret is needed
+        self.db.rpc("submit_contact", {"p_name": lead.get("name"), "p_agency": lead.get("agency"), "p_phone": lead.get("phone"),
+                                       "p_email": lead.get("email"), "p_message": lead.get("message"),
+                                       "p_preferred_time": lead.get("preferred_time"), "p_locale": lead.get("locale", "bn")}).execute()
 
 
 @lru_cache

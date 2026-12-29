@@ -7,8 +7,8 @@ export function SiteFooter({ locale, t }: { locale: string; t: Messages }) {
   const f = t.footer;
   const cols = [
     { title: f.product, links: [[t.nav.features, `/${locale}#features`], [t.nav.pricing, `/${locale}/pricing`], [t.nav.how, `/${locale}#how`], [t.nav.faq, `/${locale}#faq`]] },
-    { title: f.company, links: [[f.links.about, `/${locale}#`], [f.links.contact, `/${locale}#`], [f.links.help, `/${locale}#`]] },
-    { title: f.legal, links: [[f.links.terms, `/${locale}#`], [f.links.privacy, `/${locale}#`], [f.links.refunds, `/${locale}#`], [f.links.aup, `/${locale}#`]] },
+    { title: f.company, links: [[f.links.about, `/${locale}/about`], [f.links.contact, `/${locale}/contact`], [f.links.help, `/${locale}/help`]] },
+    { title: f.legal, links: [[f.links.terms, `/${locale}/terms`], [f.links.privacy, `/${locale}/privacy`], [f.links.refunds, `/${locale}/refunds`], [f.links.aup, `/${locale}/acceptable-use`]] },
   ];
   return (
     <footer className="relative border-t border-white/10 bg-black/30 text-slate-500 backdrop-blur-xl">

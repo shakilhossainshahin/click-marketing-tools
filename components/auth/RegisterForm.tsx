@@ -3,6 +3,7 @@ import { ArrowRight, Check, Loader2, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Field, inputCls } from "@/components/auth/AuthShell";
+import { OtpStep } from "@/components/auth/OtpStep";
 import type { AuthText } from "@/lib/authText";
 import { apiPost, portalUrl } from "@/lib/links";
 import { ROOT_DOMAIN } from "@/lib/supabase/config";
@@ -22,6 +23,7 @@ export function RegisterForm({ locale, t }: { locale: string; t: AuthText }) {
   const [check, setCheck] = useState<{ state: "idle" | "checking" | "ok" | "bad"; msg?: string; suggestions?: string[] }>({ state: "idle" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [otpFor, setOtpFor] = useState<string | null>(null);
   const set = (k: keyof typeof f, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
 
   useEffect(() => { if (!slugEdited) set("slug", slugify(f.agency)); }, [f.agency, slugEdited]);
@@ -50,7 +52,8 @@ export function RegisterForm({ locale, t }: { locale: string; t: AuthText }) {
     setBusy(true);
     const sb = supabaseBrowser();
     try {
-      let { data, error: err } = await sb.auth.signUp({ email: f.email.trim(), password: f.password, options: { data: { full_name: f.name.trim(), phone: f.phone.trim(), locale } } });
+      let { data, error: err } = await sb.auth.signUp({ email: f.email.trim(), password: f.password, options: { emailRedirectTo: `${window.location.origin}/auth/callback`,
+        data: { full_name: f.name.trim(), phone: f.phone.trim(), locale, pending: { kind: "agency", agency_name: f.agency.trim(), slug: f.slug, full_name: f.name.trim(), phone: f.phone.trim(), locale } } } });
       if (err && /registered|exists/i.test(err.message)) {
         // Existing account: sign in with the same password and continue registering the agency.
         const r = await sb.auth.signInWithPassword({ email: f.email.trim(), password: f.password });
@@ -59,18 +62,27 @@ export function RegisterForm({ locale, t }: { locale: string; t: AuthText }) {
         err = null;
       }
       if (err) { setError(err.message); return; }
-      if (!data.session) { setError(t.errors.confirm); return; }
-      const res = await apiPost<{ slug?: string; detail?: { suggestions?: string[] } | string }>("/agency/register",
-        { agency_name: f.agency, slug: f.slug, full_name: f.name, phone: f.phone, country: "BD", locale }, data.session.access_token);
-      if (res.status === 409) {
-        const d = res.data.detail as { suggestions?: string[] };
-        setCheck({ state: "bad", msg: t.taken, suggestions: d?.suggestions }); setError(t.errors.slug); return;
-      }
-      if (!res.ok || !res.data.slug) { setError(t.errors.generic); return; }
-      window.location.href = portalUrl(res.data.slug, "/dashboard");
+      if (!data.session) { setOtpFor(f.email.trim()); return; } // email verification required
+      await finish(data.session.access_token);
     } catch { setError(t.errors.generic); } finally { setBusy(false); }
   }
 
+  async function finish(token: string) {
+    setError(null);
+    try {
+      const res = await apiPost<{ slug?: string; detail?: { suggestions?: string[] } | string }>("/agency/register",
+        { agency_name: f.agency, slug: f.slug, full_name: f.name, phone: f.phone, country: "BD", locale }, token);
+      if (res.status === 409) {
+        const d = res.data.detail as { suggestions?: string[] };
+        setCheck({ state: "bad", msg: t.taken, suggestions: d?.suggestions }); setError(t.errors.slug); setOtpFor(null); return;
+      }
+      if (!res.ok || !res.data.slug) { setError(t.errors.generic); setOtpFor(null); return; }
+      await supabaseBrowser().auth.updateUser({ data: { pending: null } });
+      window.location.href = portalUrl(res.data.slug, "/dashboard");
+    } catch { setError(t.errors.generic); }
+  }
+
+  if (otpFor) return <OtpStep email={otpFor} bn={locale === "bn"} onVerified={finish} />;
   return (
     <form onSubmit={submit} className="space-y-5">
       {error && <Alert>{error}</Alert>}

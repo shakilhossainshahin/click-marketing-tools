@@ -33,7 +33,8 @@ export function middleware(req: NextRequest) {
   if (pm) { url.pathname = `/t/${pm[1]}${pm[2] ?? ""}`; return NextResponse.rewrite(url); }
   // custom domains are resolved in Step 4 (feature flag); for now they get the marketing site.
   // Never expose internal route groups on the marketing host.
-  if (pathname.startsWith("/admin") || pathname.startsWith("/t/")) {
+  if (pathname.startsWith("/admin") || pathname.startsWith("/auth/")) return NextResponse.next(); // these check auth themselves
+  if (pathname.startsWith("/t/")) {
     url.pathname = `/${defaultLocale}`; return NextResponse.redirect(url);
   }
   const first = pathname.split("/")[1] ?? "";

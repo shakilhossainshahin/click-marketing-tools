@@ -1,16 +1,61 @@
 import { ShieldCheck } from "lucide-react";
+import { AdminActions } from "@/components/admin/AdminActions";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { LoginForm } from "@/components/auth/LoginForm";
 import { Logo } from "@/components/Logo";
-import { getMessages } from "@/lib/i18n";
+import { SignOutButton } from "@/components/portal/SignOutButton";
+import { getAuthText } from "@/lib/authText";
+import { formatMoney } from "@/lib/money";
+import { supabaseServer } from "@/lib/supabase/server";
 
-// Internal only (admin.<root>). Auth + platform_admin check arrive with the admin module.
-export default function Admin() {
-  const t = getMessages("en").admin;
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Platform admin" };
+
+/** Platform admin (Click Marketing Tools team): verify payments, review expert services, see leads. */
+export default async function Admin() {
+  const sb = await supabaseServer();
+  const { data: { user } } = await sb.auth.getUser();
+  const t = getAuthText("en");
+  if (!user) return <AuthShell title="Platform admin" sub="Sign in with your admin account." perks={["Verify payments", "Approve expert services", "See every agency"]}><LoginForm t={t} redirectTo="/admin" /></AuthShell>;
+  const { data: isAdmin } = await sb.rpc("is_platform_admin");
+  if (!isAdmin) return (
+    <main className="flex min-h-dvh items-center justify-center p-6"><div className="card max-w-md p-10 text-center"><Logo /><h1 className="mt-6 text-xl font-bold">No admin access</h1>
+      <p className="mt-2 text-slate-500">{user.email} isn&apos;t a platform admin.</p><div className="mt-6"><SignOutButton label="Sign out" to="/admin" /></div></div></main>);
+  const [{ data: stats }, { data: pays }, { data: svcs }, { data: leads }, { data: tenants }] = await Promise.all([
+    sb.rpc("platform_stats"),
+    sb.from("payments").select("id,amount,provider_txn_id,created_at,tenants(name,slug),orders(items)").eq("status", "pending").order("created_at"),
+    sb.from("service_activations").select("id,service_code,notes,created_at,tenants(name,slug)").eq("status", "pending_review").order("created_at"),
+    sb.from("leads").select("id,name,agency,phone,email,message,created_at").order("created_at", { ascending: false }).limit(10),
+    sb.from("tenants").select("id,name,slug,status,created_at").order("created_at", { ascending: false }).limit(20),
+  ]);
+  const s = (stats ?? {}) as Record<string, number>;
   return (
-    <main className="flex min-h-screen items-center justify-center p-6 text-ink">
-      <div className="w-full max-w-md card p-10">
-        <Logo light />
-        <h1 className="mt-8 flex items-center gap-2 text-2xl font-bold"><ShieldCheck className="h-6 w-6 text-sky-300" />{t.title}</h1>
-        <p className="mt-3 text-slate-400">{t.body}</p>
+    <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
+      <header className="flex items-center justify-between"><span className="flex items-center gap-3"><Logo /><span className="eyebrow"><ShieldCheck className="h-3.5 w-3.5" />Admin</span></span><SignOutButton compact label="Sign out" to="/admin" /></header>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {[["Agencies", s.tenants], ["On trial", s.trialing], ["Paying", s.active], ["Revenue this month", formatMoney(s.revenue_month ?? 0, "BDT", "en")]].map(([l, v]) => (
+          <div key={String(l)} className="card p-5"><p className="text-sm text-slate-500">{l}</p><p className="text-gradient mt-2 text-3xl font-extrabold">{v ?? 0}</p></div>))}
+      </div>
+      <section className="card p-5">
+        <h2 className="font-bold">Payments to verify · {pays?.length ?? 0}</h2>
+        {pays?.length ? <ul className="mt-3 divide-y divide-white/[0.06]">{pays.map((p) => {
+          const tn = p.tenants as unknown as { name: string; slug: string }; const items = ((p.orders as unknown as { items: { name: string; cycle: string }[] })?.items ?? []).map((i) => `${i.name} (${i.cycle})`).join(", ");
+          return <li key={p.id} className="flex flex-col gap-3 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+            <span><b>{tn?.name}</b> <span className="text-slate-500">· {tn?.slug}</span><span className="block text-slate-600">{items} — <b>{formatMoney(p.amount, "BDT", "en")}</b></span><span className="block font-mono text-xs text-brand">{p.provider_txn_id}</span></span>
+            <AdminActions kind="payment" id={p.id} /></li>; })}</ul> : <p className="mt-3 text-sm text-slate-500">Nothing waiting.</p>}
+      </section>
+      <section className="card p-5">
+        <h2 className="font-bold">Expert service requests · {svcs?.length ?? 0}</h2>
+        {svcs?.length ? <ul className="mt-3 divide-y divide-white/[0.06]">{svcs.map((x) => { const tn = x.tenants as unknown as { name: string };
+          return <li key={x.id} className="flex flex-col gap-3 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"><span><b>{tn?.name}</b> — {x.service_code}{x.notes ? <span className="block text-slate-500">{x.notes}</span> : null}</span><AdminActions kind="service" id={x.id} /></li>; })}</ul>
+          : <p className="mt-3 text-sm text-slate-500">Nothing waiting.</p>}
+      </section>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="card p-5"><h2 className="font-bold">Newest agencies</h2><ul className="mt-3 divide-y divide-white/[0.06]">{(tenants ?? []).map((x) => (
+          <li key={x.id} className="flex justify-between py-2.5 text-sm"><span><b>{x.name}</b> <span className="text-slate-500">· {x.slug}</span></span><span className="text-xs capitalize text-slate-500">{x.status}</span></li>))}</ul></section>
+        <section className="card p-5"><h2 className="font-bold">Website enquiries</h2><ul className="mt-3 divide-y divide-white/[0.06]">{(leads ?? []).map((l) => (
+          <li key={l.id} className="py-2.5 text-sm"><b>{l.name}</b> {l.agency && <span className="text-slate-500">· {l.agency}</span>}<span className="block text-slate-500">{[l.phone, l.email].filter(Boolean).join(" · ")}</span>{l.message && <span className="block truncate text-slate-600">{l.message}</span>}</li>))}
+          {!leads?.length && <li className="py-2.5 text-sm text-slate-500">None yet.</li>}</ul></section>
       </div>
     </main>
   );

@@ -162,10 +162,23 @@ export const MODULES: Record<string, ModuleDef> = {
     ] },
 };
 
-export type NavKey = keyof typeof MODULES | "dashboard" | "staff" | "settings" | "more";
+export type NavKey = keyof typeof MODULES | "dashboard" | "staff" | "settings" | "more" | "billing" | "marketplace" | "notifications" | "profile";
 export const STAFF_NAV: { key: NavKey; label: L; icon: string }[] = [
   { key: "dashboard", label: ["ড্যাশবোর্ড", "Dashboard"], icon: "layout" },
   ...Object.values(MODULES).map((m) => ({ key: m.key as NavKey, label: m.title, icon: m.icon })),
   { key: "staff", label: ["স্টাফ", "Staff"], icon: "briefcase" },
+  { key: "marketplace", label: ["মার্কেটপ্লেস", "Marketplace"], icon: "store" },
+  { key: "billing", label: ["প্ল্যান ও বিলিং", "Plan & billing"], icon: "credit-card" },
   { key: "settings", label: ["সেটিংস", "Settings"], icon: "settings" },
 ];
+export const CLIENT_NAV: { key: NavKey; label: L; icon: string }[] = [
+  { key: "dashboard", label: ["হোম", "Home"], icon: "layout" },
+  { key: "files", label: ["আমার ফাইল", "My files"], icon: "file-text" },
+  { key: "documents", label: ["ডকুমেন্ট", "Documents"], icon: "folder" },
+  { key: "payments", label: ["পেমেন্ট", "Payments"], icon: "wallet" },
+  { key: "notifications", label: ["নোটিফিকেশন", "Alerts"], icon: "bell" },
+  { key: "profile", label: ["প্রোফাইল", "Profile"], icon: "user" },
+];
+// fallback when platform_settings.module_services is missing
+export const MODULE_SERVICE: Record<string, string> = { leads: "crm", clients: "crm", files: "crm", documents: "documents", payments: "erp", expenses: "erp", accounts: "erp",
+  "sub-agents": "b2b", commissions: "b2b", tasks: "staff_office", staff: "staff_office", tickets: "air_ticketing" };
