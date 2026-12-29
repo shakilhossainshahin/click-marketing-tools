@@ -9,7 +9,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 type Ws = { slug: string; name: string; role: string; brand_primary: string; logo_url: string | null };
 
 /** Email + password sign-in. On the marketing site it then sends you to your workspace (picker if several). */
-export function LoginForm({ t, slug, base, footer }: { t: AuthText; slug?: string; base?: string; footer?: React.ReactNode }) {
+export function LoginForm({ t, slug, base, footer, redirectTo }: { t: AuthText; slug?: string; base?: string; footer?: React.ReactNode; redirectTo?: string }) {
   const [email, setEmail] = useState(""); const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false); const [error, setError] = useState<string | null>(null); const [info, setInfo] = useState<string | null>(null);
   const [workspaces, setWorkspaces] = useState<Ws[] | null>(null);
@@ -20,6 +20,7 @@ export function LoginForm({ t, slug, base, footer }: { t: AuthText; slug?: strin
     try {
       const { error: err } = await sb.auth.signInWithPassword({ email: email.trim(), password });
       if (err) { setError(/confirm/i.test(err.message) ? t.errors.confirm : t.errors.invalid); return; }
+      if (redirectTo) { window.location.href = redirectTo; return; }
       if (slug) { window.location.href = `${base ?? ""}/dashboard`; return; }
       const { data } = await sb.rpc("my_workspaces");
       const list = (data ?? []) as Ws[];
