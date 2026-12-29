@@ -21,7 +21,7 @@ export function SiteHeader({ locale, t }: { locale: string; t: Messages }) {
     { href: `/${locale}#faq`, label: t.nav.faq },
   ];
   return (
-    <header className={`sticky top-0 z-50 transition-all duration-300 ${scrolled ? "border-b border-slate-200/70 bg-white/85 shadow-sm backdrop-blur-xl" : "bg-transparent"}`}>
+    <header className={`sticky top-0 z-50 transition-all duration-300 ${scrolled ? "border-b border-white/10 bg-[#08070c]/60 shadow-[0_10px_40px_-20px_rgba(0,0,0,.9)] backdrop-blur-2xl backdrop-saturate-150" : "bg-transparent"}`}>
       <div className="container-x flex h-16 items-center justify-between gap-6">
         <Link href={`/${locale}`} aria-label={t.brand}><Logo /></Link>
         <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 lg:flex">
@@ -39,7 +39,7 @@ export function SiteHeader({ locale, t }: { locale: string; t: Messages }) {
         </button>
       </div>
       {open && (
-        <div className="border-t border-slate-100 bg-white px-5 pb-6 pt-2 shadow-lg lg:hidden">
+        <div className="border-t border-white/10 bg-[#0b0910]/90 px-5 pb-6 pt-2 backdrop-blur-2xl lg:hidden">
           <nav className="flex flex-col">
             {links.map((l) => <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="border-b border-slate-100 py-3.5 font-medium">{l.label}</Link>)}
           </nav>

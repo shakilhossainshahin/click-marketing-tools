@@ -4,16 +4,17 @@ import { useState } from "react";
 import { themeVars } from "@/lib/theme";
 
 const PRESETS = [
+  { name: "Neon", brand: "#ff7a1a", brand2: "#ffb347" },
   { name: "Royal", brand: "#2563eb", brand2: "#7c3aed" },
   { name: "Emerald", brand: "#059669", brand2: "#0d9488" },
   { name: "Crimson", brand: "#dc2626", brand2: "#ea580c" },
-  { name: "Midnight", brand: "#0f172a", brand2: "#475569" },
+  { name: "Cyan", brand: "#06b6d4", brand2: "#22d3ee" },
   { name: "Orchid", brand: "#c026d3", brand2: "#7c3aed" },
 ];
 
 /** Live demo of dynamic theming: the same portal UI re-colours from a brand colour, exactly like agency portals do. */
 export function BrandPlayground({ label, agency }: { label: string; agency: string }) {
-  const [p, setP] = useState(PRESETS[1]);
+  const [p, setP] = useState(PRESETS[0]);
   return (
     <div style={themeVars(p)} className="transition-colors">
       <div className="card overflow-hidden">
@@ -45,7 +46,7 @@ export function BrandPlayground({ label, agency }: { label: string; agency: stri
         <span className="text-sm font-medium text-slate-600">{label}</span>
         {PRESETS.map((x) => (
           <button key={x.name} aria-label={x.name} onClick={() => setP(x)}
-            className={`h-8 w-8 rounded-full transition hover:scale-110 ${p.name === x.name ? "ring-2 ring-slate-900 ring-offset-2" : ""}`}
+            className={`h-8 w-8 rounded-full transition hover:scale-110 ${p.name === x.name ? "ring-2 ring-[var(--brand)] ring-offset-2 ring-offset-transparent" : ""}`}
             style={{ backgroundImage: `linear-gradient(135deg, ${x.brand}, ${x.brand2})` }} />
         ))}
       </div>

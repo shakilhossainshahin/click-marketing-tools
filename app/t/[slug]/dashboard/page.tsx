@@ -84,19 +84,19 @@ export default async function Dashboard({ params }: { params: Promise<{ slug: st
         </div>
 
         {sub && (
-          <div className="flex flex-col gap-3 rounded-2xl p-5 text-white sm:flex-row sm:items-center sm:justify-between" style={{ backgroundImage: "linear-gradient(135deg,var(--brand),var(--brand-2))" }}>
+          <div className="card neon-ring flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm text-white/80">{bn ? "আপনার প্ল্যান" : "Your plan"}</p>
-              <p className="text-lg font-bold capitalize">{sub.plan_code} · {sub.status === "trialing" ? (bn ? "ফ্রি ট্রায়াল" : "Free trial") : sub.status}</p>
+              <p className="text-sm text-slate-500">{bn ? "আপনার প্ল্যান" : "Your plan"}</p>
+              <p className="text-gradient text-lg font-bold capitalize">{sub.plan_code} · {sub.status === "trialing" ? (bn ? "ফ্রি ট্রায়াল" : "Free trial") : sub.status}</p>
             </div>
-            <p className="text-sm text-white/85">{bn ? "মেয়াদ" : "Renews"}: {new Date(sub.current_period_end).toLocaleDateString(bn ? "bn-BD" : "en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
+            <p className="text-sm text-slate-600">{bn ? "মেয়াদ" : "Renews"}: {new Date(sub.current_period_end).toLocaleDateString(bn ? "bn-BD" : "en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
           </div>
         )}
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           {kpis.map(([I, label, value, sub2]) => (
-            <div key={label} className="card p-4 sm:p-5">
-              <div className="flex items-center justify-between"><p className="text-xs font-medium text-slate-500 sm:text-sm">{label}</p><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-soft text-brand"><I className="h-[18px] w-[18px]" /></span></div>
+            <div key={label} className="card card-hover p-4 sm:p-5">
+              <div className="flex items-center justify-between"><p className="text-xs font-medium text-slate-500 sm:text-sm">{label}</p><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-soft text-brand shadow-[0_0_20px_-6px_var(--brand)]"><I className="h-[18px] w-[18px]" /></span></div>
               <p className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">{value}</p>
               <p className="mt-1 text-xs text-slate-500">{sub2}</p>
             </div>
@@ -128,11 +128,11 @@ export default async function Dashboard({ params }: { params: Promise<{ slug: st
 
           <section className="card p-5">
             <div className="flex items-center justify-between"><h2 className="font-bold">{bn ? "শুরু করার চেকলিস্ট" : "Getting started"}</h2><span className="text-sm font-bold text-brand">{pct}%</span></div>
-            <div className="mt-3 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-brand transition-all" style={{ width: `${pct}%` }} /></div>
+            <div className="mt-3 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-brand shadow-[0_0_12px_var(--brand)] transition-all" style={{ width: `${pct}%` }} /></div>
             <ul className="mt-4 space-y-2.5">
               {(steps ?? []).map((x) => (
                 <li key={x.step_key} className="flex items-center gap-3 text-sm">
-                  {x.completed_at ? <CheckCircle2 className="h-5 w-5 text-emerald-500" /> : <Circle className="h-5 w-5 text-slate-300" />}
+                  {x.completed_at ? <CheckCircle2 className="h-5 w-5 text-emerald-400" /> : <Circle className="h-5 w-5 text-slate-300" />}
                   <span className={x.completed_at ? "text-slate-400 line-through" : ""}>{L(ONBOARDING[x.step_key] ?? [x.step_key, x.step_key])}</span>
                 </li>
               ))}

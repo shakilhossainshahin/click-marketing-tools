@@ -11,7 +11,7 @@ export function SiteFooter({ locale, t }: { locale: string; t: Messages }) {
     { title: f.legal, links: [[f.links.terms, `/${locale}#`], [f.links.privacy, `/${locale}#`], [f.links.refunds, `/${locale}#`], [f.links.aup, `/${locale}#`]] },
   ];
   return (
-    <footer className="bg-ink text-slate-400">
+    <footer className="relative border-t border-white/10 bg-black/30 text-slate-500 backdrop-blur-xl">
       <div className="container-x grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Logo light />
