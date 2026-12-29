@@ -194,7 +194,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <p className="mx-auto mt-4 max-w-xl text-lg text-slate-600">{t.cta.sub}</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link href={`/${locale}/register`} className="btn-primary !px-7 !py-3.5 text-base">{t.cta.button}<ArrowRight className="h-4 w-4" /></Link>
-              <Link href={`/${locale}#faq`} className="btn-light !px-7 !py-3.5 text-base">{t.cta.talk}</Link>
+              <Link href={`/${locale}/contact`} className="btn-light !px-7 !py-3.5 text-base">{t.cta.talk}</Link>
             </div>
           </div>
         </div>

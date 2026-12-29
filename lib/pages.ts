@@ -1,0 +1,57 @@
+// Static content pages (bn/en). Legal text is a sensible starting draft — have it reviewed before launch.
+type Sec = { h: string; p: string };
+type Page = { title: string; intro: string; sections: Sec[] };
+export const PAGES: Record<string, { bn: Page; en: Page }> = {
+  about: {
+    bn: { title: "আমাদের সম্পর্কে", intro: "Click Marketing Tools বাংলাদেশের ভিসা, ইমিগ্রেশন ও বিদেশে কর্মী পাঠানো এজেন্সির জন্য তৈরি একটি হোয়াইট-লেবেল সফটওয়্যার।",
+      sections: [{ h: "আমরা কী করি", p: "সিআরএম, ক্লায়েন্ট পোর্টাল, ভিসা ফাইল, ডকুমেন্ট, পেমেন্ট, হিসাব, সাব-এজেন্ট আর এআই — এক অ্যাপে, প্রতিটি এজেন্সির নিজের নাম ও লোগোতে।" },
+        { h: "আমাদের লক্ষ্য", p: "কাগজ আর খাতার ঝামেলা কমিয়ে এজেন্সিগুলোকে দ্রুত, স্বচ্ছ ও বিশ্বস্ত সেবা দিতে সাহায্য করা।" },
+        { h: "নিরাপত্তা", p: "প্রতিটি এজেন্সির ডেটা ডেটাবেস লেভেলে আলাদা থাকে। শুধু সেই এজেন্সির টিম আর তাদের ক্লায়েন্টরাই নিজেদের তথ্য দেখতে পায়।" }] },
+    en: { title: "About us", intro: "Click Marketing Tools is white-label software built for visa, immigration and overseas-recruitment agencies in Bangladesh.",
+      sections: [{ h: "What we do", p: "CRM, client portal, visa files, documents, payments, accounts, sub-agents and AI — in one app, under each agency's own name and logo." },
+        { h: "Our mission", p: "Replace paper and ledgers so agencies can serve clients faster, more transparently and more reliably." },
+        { h: "Security", p: "Every agency's data is isolated at the database level. Only that agency's team and its own clients can see their information." }] },
+  },
+  terms: {
+    bn: { title: "শর্তাবলি", intro: "Click Marketing Tools ব্যবহার করে আপনি নিচের শর্তগুলো মেনে নিচ্ছেন।",
+      sections: [{ h: "অ্যাকাউন্ট", p: "সঠিক তথ্য দিয়ে অ্যাকাউন্ট খুলতে হবে এবং লগইন তথ্য নিরাপদ রাখার দায়িত্ব আপনার।" },
+        { h: "সাবস্ক্রিপশন", p: "প্ল্যান মাসিক বা বাৎসরিক। পেমেন্ট যাচাই হলে প্ল্যান চালু হয়। মেয়াদ শেষে নবায়ন না করলে অ্যাকাউন্ট রিড-অনলি হতে পারে।" },
+        { h: "ব্যবহার", p: "বেআইনি কাজ, প্রতারণা বা \"নিশ্চিত ভিসা\" ধরনের বিভ্রান্তিকর দাবিতে সিস্টেম ব্যবহার করা যাবে না।" },
+        { h: "দায়", p: "ভিসা অনুমোদন সংশ্লিষ্ট দূতাবাস/কর্তৃপক্ষের সিদ্ধান্ত; সফটওয়্যার কোনো ভিসার নিশ্চয়তা দেয় না।" }] },
+    en: { title: "Terms of service", intro: "By using Click Marketing Tools you agree to these terms.",
+      sections: [{ h: "Accounts", p: "Provide accurate information and keep your sign-in details safe." },
+        { h: "Subscriptions", p: "Plans are monthly or yearly and activate once payment is verified. Accounts that aren't renewed may become read-only." },
+        { h: "Acceptable use", p: "No unlawful activity, fraud, or misleading claims such as \"guaranteed visa\"." },
+        { h: "Liability", p: "Visa decisions belong to embassies and authorities; the software does not guarantee any visa." }] },
+  },
+  privacy: {
+    bn: { title: "গোপনীয়তা নীতি", intro: "আমরা কোন তথ্য রাখি আর কীভাবে ব্যবহার করি।",
+      sections: [{ h: "যে তথ্য রাখি", p: "অ্যাকাউন্টের নাম, ইমেইল, ফোন, এজেন্সির তথ্য এবং এজেন্সি যে ক্লায়েন্ট ডেটা ও ডকুমেন্ট আপলোড করে।" },
+        { h: "ব্যবহার", p: "শুধু সেবা দেওয়া, বিলিং, সাপোর্ট আর নিরাপত্তার জন্য। আমরা ডেটা বিক্রি করি না।" },
+        { h: "নিয়ন্ত্রণ", p: "এজেন্সি তার ক্লায়েন্টদের ডেটার নিয়ন্ত্রক; অনুরোধে ডেটা এক্সপোর্ট বা মুছে ফেলা যায়।" }] },
+    en: { title: "Privacy policy", intro: "What we store and how we use it.",
+      sections: [{ h: "What we store", p: "Account name, email, phone, agency details, and the client data and documents agencies upload." },
+        { h: "How we use it", p: "Only to provide the service, billing, support and security. We never sell data." },
+        { h: "Your control", p: "Agencies control their clients' data and can export or delete it on request." }] },
+  },
+  refunds: {
+    bn: { title: "রিফান্ড নীতি", intro: "ফ্রি ট্রায়ালে ব্যবহার করে দেখে তারপর পেমেন্ট করুন।",
+      sections: [{ h: "মাসিক প্ল্যান", p: "চলতি মাসের পেমেন্ট সাধারণত ফেরতযোগ্য নয়; পরের মাস থেকে বাতিল করা যায়।" },
+        { h: "বাৎসরিক প্ল্যান", p: "পেমেন্টের ১৪ দিনের মধ্যে অনুরোধ করলে অব্যবহৃত মাসের আনুপাতিক অর্থ ফেরত দেওয়া হয়।" },
+        { h: "এক্সপার্ট সার্ভিস", p: "কাজ শুরুর আগে বাতিল করলে সম্পূর্ণ রিফান্ড।" }] },
+    en: { title: "Refund policy", intro: "Try everything on the free trial before you pay.",
+      sections: [{ h: "Monthly plans", p: "The current month is generally non-refundable; you can cancel from the next month." },
+        { h: "Yearly plans", p: "Request within 14 days of payment for a pro-rata refund of unused months." },
+        { h: "Expert services", p: "Full refund if cancelled before work starts." }] },
+  },
+  "acceptable-use": {
+    bn: { title: "ব্যবহার নীতি", intro: "সবার জন্য নিরাপদ ও ন্যায্য প্ল্যাটফর্ম রাখতে।",
+      sections: [{ h: "নিষিদ্ধ", p: "মানব পাচার, জাল ডকুমেন্ট, প্রতারণা, স্প্যাম বা অন্যের ডেটা অননুমোদিতভাবে ব্যবহার।" },
+        { h: "বিজ্ঞাপন", p: "\"১০০% ভিসা নিশ্চিত\" বা এরকম বিভ্রান্তিকর দাবি করা যাবে না।" },
+        { h: "পদক্ষেপ", p: "নীতি ভঙ্গ হলে অ্যাকাউন্ট স্থগিত বা বন্ধ করা হতে পারে।" }] },
+    en: { title: "Acceptable use policy", intro: "Keeping the platform safe and fair for everyone.",
+      sections: [{ h: "Not allowed", p: "Human trafficking, forged documents, fraud, spam, or using others' data without permission." },
+        { h: "Advertising", p: "No misleading claims such as \"100% visa guaranteed\"." },
+        { h: "Enforcement", p: "Breaches may lead to suspension or closure of the account." }] },
+  },
+};
