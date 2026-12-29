@@ -1,5 +1,5 @@
 "use client";
-import { Check, Loader2, Plus, Save, Trash2, X } from "lucide-react";
+import { Check, Loader2, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import type { VisaConfig, VisaDoc } from "@/lib/visa";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -70,7 +70,7 @@ export function VisaChecklistEditor({ initial }: { initial: VisaConfig | null })
         {extraC && <div className="mt-3"><Rows withTypes docs={cfg.extras?.[extraC] ?? []} onChange={(d) => setCfg({ ...cfg, extras: { ...(cfg.extras ?? {}), [extraC]: d } })} /></div>}
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={save} disabled={busy} className="btn-primary">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}Save checklists</button>
+        <button type="button" onClick={save} disabled={busy} className="btn-primary">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}Save checklists</button>
         {msg && <span className={`flex items-center gap-1 text-sm ${msg.ok ? "text-emerald-500" : "text-red-500"}`}>{msg.ok && <Check className="h-4 w-4" />}{msg.text}</span>}
       </div>
     </div>

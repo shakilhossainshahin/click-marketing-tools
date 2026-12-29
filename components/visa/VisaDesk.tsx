@@ -1,5 +1,5 @@
 "use client";
-import { ArrowUpRight, ChevronDown, Loader2, Plus, Save, ShieldCheck, UserPlus, X } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Loader2, Plus, ShieldCheck, UserPlus, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -107,7 +107,7 @@ export function VisaDesk({ rows, tenantId, slug, base, bn, userId }: { rows: Vis
                     <select className="field-input" value={e.status} onChange={(ev) => setEdit({ ...edit, [r.id]: { ...e, status: ev.target.value } })}>{STATUS.map(([k, b, en]) => <option key={k} value={k}>{bn ? b : en}</option>)}</select>
                     <textarea rows={3} className="field-input" placeholder={L("ক্লায়েন্টের জন্য মতামত (ক্লায়েন্ট পোর্টালে দেখাবে)", "Feedback for the client (shown in their portal)")} value={e.note} onChange={(ev) => setEdit({ ...edit, [r.id]: { ...e, note: ev.target.value } })} />
                     <div className="flex flex-wrap gap-2">
-                      <button onClick={() => save(r)} disabled={busy === r.id} className="btn-primary !py-2 text-sm">{busy === r.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}{L("সেভ", "Save")}</button>
+                      <button onClick={() => save(r)} disabled={busy === r.id} className="btn-primary !py-2 text-sm">{busy === r.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}{L("সেভ", "Save")}</button>
                       {r.lead_id ? <Link href={`${base}/leads`} className="btn-ghost !py-2 text-sm"><ArrowUpRight className="h-4 w-4" />{L("লিড দেখুন", "Open leads")}</Link>
                         : <button onClick={() => toLead(r)} disabled={busy === r.id} className="btn-ghost !py-2 text-sm"><UserPlus className="h-4 w-4" />{L("লিড বানান", "Make it a lead")}</button>}
                     </div>

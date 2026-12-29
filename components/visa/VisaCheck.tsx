@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeft, ArrowRight, Briefcase, CheckCircle2, FileWarning, GraduationCap, Loader2, Plane, RotateCcw, ShieldCheck, Upload } from "lucide-react";
+import { ArrowLeft, ArrowRight, Briefcase, CheckCircle2, FileText, GraduationCap, Loader2, Plane, RotateCw, ShieldCheck, Upload } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -117,7 +117,7 @@ export function VisaCheck({ slug, bn, mode, docsHref, embed = false, onDone }: {
             </div>
             {res.missing.length > 0 && (
               <div className="mt-6 rounded-2xl border border-[var(--line)] p-4">
-                <p className="flex items-center gap-2 text-sm font-bold"><FileWarning className="h-4 w-4 text-amber-500" />{L("যে ডকুমেন্টগুলো এখনো লাগবে", "Documents you still need")} · {res.missing.length}</p>
+                <p className="flex items-center gap-2 text-sm font-bold"><FileText className="h-4 w-4 text-amber-500" />{L("যে ডকুমেন্টগুলো এখনো লাগবে", "Documents you still need")} · {res.missing.length}</p>
                 <ul className="mt-3 grid gap-2 sm:grid-cols-2">{res.missing.map((m) => <li key={m.key} className="flex items-center gap-2 text-sm text-slate-600"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />{m.label}</li>)}</ul>
               </div>
             )}
@@ -125,7 +125,7 @@ export function VisaCheck({ slug, bn, mode, docsHref, embed = false, onDone }: {
             {mode === "staff" && <p className="mt-5 text-center text-sm font-semibold text-emerald-500">{L("✓ তালিকায় যোগ হয়েছে", "✓ Added to the list")}</p>}
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               {mode === "client" && docsHref && <Link href={docsHref} className="btn-primary"><Upload className="h-4 w-4" />{L("ডকুমেন্ট আপলোড করুন", "Upload documents")}</Link>}
-              <button type="button" onClick={reset} className="btn-ghost"><RotateCcw className="h-4 w-4" />{L("আবার চেক করুন", "Check again")}</button>
+              <button type="button" onClick={reset} className="btn-ghost"><RotateCw className="h-4 w-4" />{L("আবার চেক করুন", "Check again")}</button>
             </div>
             <p className="mt-5 text-center text-[11px] text-slate-500">{L("এটি প্রাথমিক মূল্যায়ন, ভিসার নিশ্চয়তা নয়। চূড়ান্ত সিদ্ধান্ত দূতাবাসের।", "This is a preliminary assessment, not a visa guarantee. The embassy makes the final decision.")}</p>
           </div>

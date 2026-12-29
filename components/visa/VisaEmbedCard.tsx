@@ -1,5 +1,5 @@
 "use client";
-import { Check, Code2, Copy, ExternalLink, ShieldCheck } from "lucide-react";
+import { Check, Copy, ExternalLink, Link2, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
 /** Website page: where the visa check lives on the agency site, and the snippet for any other website. */
@@ -22,7 +22,7 @@ export function VisaEmbedCard({ slug, bn, pageUrl, origin }: { slug: string; bn:
           <a href={pageUrl} target="_blank" rel="noreferrer" className="btn-ghost mt-3 !py-2 text-sm"><ExternalLink className="h-4 w-4" />{L("পাতাটি দেখুন", "Open the page")}</a>
         </div>
         <div className="rounded-2xl border border-[var(--line)] p-4">
-          <p className="flex items-center gap-2 text-sm font-semibold"><Code2 className="h-4 w-4 text-brand" />{L("অন্য যেকোনো ওয়েবসাইটে (WordPress, Wix…)", "On any other website (WordPress, Wix…)")}</p>
+          <p className="flex items-center gap-2 text-sm font-semibold"><Link2 className="h-4 w-4 text-brand" />{L("অন্য যেকোনো ওয়েবসাইটে (WordPress, Wix…)", "On any other website (WordPress, Wix…)")}</p>
           <p className="mt-1 text-xs text-slate-500">{L("এই কোডটি যেখানে ফর্ম দেখাতে চান সেখানে পেস্ট করুন।", "Paste this code where the form should appear.")}</p>
           <pre className="mt-3 overflow-x-auto rounded-xl bg-[var(--tint-2)] p-3 text-[11px] leading-relaxed"><code>{code}</code></pre>
           <button onClick={copy} className="btn-primary mt-3 !py-2 text-sm">{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copied ? L("কপি হয়েছে", "Copied") : L("কোড কপি", "Copy code")}</button>

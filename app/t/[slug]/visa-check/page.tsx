@@ -1,4 +1,4 @@
-import { MessageSquareText } from "lucide-react";
+import { MessageSquare } from "lucide-react";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { TenantNotFound } from "@/components/portal/TenantNotFound";
 import { SiteView, type Site } from "@/components/site/SiteView";
@@ -48,7 +48,7 @@ export default async function VisaCheckPage({ params }: { params: Promise<{ slug
                     <p className="text-xs" style={{ color: v.color }}>{bn ? v.bn : v.en}</p></div>
                   <span className="text-xs text-slate-500">{new Date(m.created_at).toLocaleDateString(bn ? "bn-BD" : "en-GB", { day: "numeric", month: "short" })}</span>
                 </div>
-                {m.staff_note && <p className="mt-3 flex gap-2 rounded-2xl bg-brand-soft p-3 text-sm"><MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 text-brand" /><span><b>{bn ? "এজেন্সির মতামত: " : "Agency feedback: "}</b>{m.staff_note}</span></p>}
+                {m.staff_note && <p className="mt-3 flex gap-2 rounded-2xl bg-brand-soft p-3 text-sm"><MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-brand" /><span><b>{bn ? "এজেন্সির মতামত: " : "Agency feedback: "}</b>{m.staff_note}</span></p>}
               </div>); })}
           </section>
         )}
