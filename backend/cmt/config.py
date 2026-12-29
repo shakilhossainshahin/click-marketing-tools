@@ -8,9 +8,10 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     root_domain: str = "clickmarketingtools.com"
-    supabase_url: str | None = None
+    # Public project values (not secrets) are built in so the app works before env vars are set.
+    supabase_url: str | None = "https://kyonfdjhulqeshteluzk.supabase.co"
     # New-style keys (sb_publishable_..., sb_secret_...). The legacy anon/service_role names still work.
-    supabase_publishable_key: str | None = Field(default=None, validation_alias=AliasChoices("SUPABASE_PUBLISHABLE_KEY", "SUPABASE_ANON_KEY"))
+    supabase_publishable_key: str | None = Field(default="sb_publishable_Z2SXVUdh5VqE-J4rhldKJw_bvaOTMxd", validation_alias=AliasChoices("SUPABASE_PUBLISHABLE_KEY", "SUPABASE_ANON_KEY"))
     supabase_secret_key: str | None = Field(default=None, validation_alias=AliasChoices("SUPABASE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY"))  # server only
     trial_days: int = 14
     default_currency: str = "BDT"

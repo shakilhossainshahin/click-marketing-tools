@@ -31,8 +31,8 @@ export function SiteHeader({ locale, t }: { locale: string; t: Messages }) {
           <Link href={`/${other}`} className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100">
             <Globe className="h-4 w-4" />{t.nav.switch}
           </Link>
-          <Link href={`/${locale}/pricing`} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">{t.nav.login}</Link>
-          <Link href={`/${locale}/pricing`} className="btn-primary !py-2.5">{t.nav.start}</Link>
+          <Link href={`/${locale}/login`} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">{t.nav.login}</Link>
+          <Link href={`/${locale}/register`} className="btn-primary !py-2.5">{t.nav.start}</Link>
         </div>
         <button className="rounded-lg p-2 lg:hidden" aria-label={t.nav.menu} aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -44,9 +44,9 @@ export function SiteHeader({ locale, t }: { locale: string; t: Messages }) {
             {links.map((l) => <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="border-b border-slate-100 py-3.5 font-medium">{l.label}</Link>)}
           </nav>
           <div className="mt-5 flex flex-col gap-3">
-            <Link href={`/${locale}/pricing`} className="btn-primary">{t.nav.start}</Link>
+            <Link href={`/${locale}/register`} className="btn-primary">{t.nav.start}</Link>
             <div className="flex gap-3">
-              <Link href={`/${locale}/pricing`} className="btn-ghost flex-1">{t.nav.login}</Link>
+              <Link href={`/${locale}/login`} className="btn-ghost flex-1">{t.nav.login}</Link>
               <Link href={`/${other}`} className="btn-ghost flex-1"><Globe className="h-4 w-4" />{t.nav.switch}</Link>
             </div>
           </div>

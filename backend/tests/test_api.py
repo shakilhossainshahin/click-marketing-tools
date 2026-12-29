@@ -41,3 +41,13 @@ def test_leads():
     assert client.post("/api/py/leads", json={"name": "Rahim", "phone": "+8801711111111"}).status_code == 201
     assert client.post("/api/py/leads", json={"name": "Rahim"}).status_code == 422
     assert repo.leads[-1]["name"] == "Rahim"
+
+
+def test_register_requires_login():
+    body = {"agency_name": "Test Agency", "slug": "test-agency", "full_name": "Owner", "phone": "+8801711111111"}
+    assert client.post("/api/py/agency/register", json=body).status_code == 401
+    assert client.post("/api/py/agency/register", json={**body, "slug": "admin"}).status_code == 422
+
+
+def test_join_requires_login():
+    assert client.post("/api/py/portal/join", json={"slug": "demo", "full_name": "Client"}).status_code == 401

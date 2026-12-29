@@ -46,7 +46,7 @@ export function PricingTable({ catalog, locale, t, popular = "growth" }: { catal
               <p className={`mt-1 h-5 text-sm font-semibold ${hot ? "text-emerald-300" : "text-emerald-600"}`}>
                 {cycle === "yearly" && p.yearly_saving_pct > 0 ? fill(t.save, { pct: p.yearly_saving_pct }) : ""}
               </p>
-              <Link href={`/${locale}/pricing`} className={`mt-6 ${hot ? "btn-primary" : "btn-ghost"}`}>{fill(t.choose, { plan: pick(p, "name", locale) })}</Link>
+              <Link href={`/${locale}/register?plan=${p.code}`} className={`mt-6 ${hot ? "btn-primary" : "btn-ghost"}`}>{fill(t.choose, { plan: pick(p, "name", locale) })}</Link>
               <ul className="mt-8 space-y-3 text-sm">
                 {p.services.map((code) => (
                   <li key={code} className="flex items-start gap-3">
