@@ -1,21 +1,69 @@
 {
   "brand": "Click Marketing Tools",
-  "nav": { "features": "Features", "services": "Services", "pricing": "Pricing", "how": "How it works", "faq": "FAQ", "contact": "Contact", "login": "Login", "start": "Start free", "switch": "বাংলা" },
-  "hero": { "title": "One AI-powered app to run your whole visa agency — under your own brand", "subtitle": "CRM, client portal, sub-agents, visa desk, ticketing, accounting and AI, in one installable app with your agency's name and logo.", "cta": "Start free", "secondary": "See pricing" },
-  "benefits": [
-    { "title": "Your own branded portal", "body": "Get yourname.clickmarketingtools.com the moment you register." },
-    { "title": "Pay only for what you use", "body": "Activate modules and expert services monthly or yearly." },
-    { "title": "AI Guide built in", "body": "An assistant that walks your team through setup and daily work." }
-  ],
-  "features": { "title": "Everything your agency needs", "expert": "Expert services", "expertNote": "Requested in the app, reviewed by our team, then activated." },
-  "how": { "title": "How it works", "steps": ["Register", "Your portal is ready", "Install the app", "Activate services"] },
-  "pricing": {
-    "title": "Simple pricing", "subtitle": "Prices come straight from our catalogue. Change plans any time.",
-    "monthly": "Monthly", "yearly": "Yearly", "perMonth": "/month", "perYear": "/year", "save": "Save {pct}%",
-    "trial": "{days}-day free trial, no card needed.", "choose": "Choose {plan}", "compare": "Compare plans",
-    "feature": "Feature", "addons": "Add-ons", "expert": "Expert services", "review": "Reviewed and activated by our team", "teaser": "Plans from"
+  "tagline": "The operating system for visa agencies",
+  "nav": { "features": "Features", "services": "Services", "pricing": "Pricing", "how": "How it works", "faq": "FAQ", "contact": "Contact", "login": "Log in", "start": "Start free trial", "switch": "বাংলা", "menu": "Menu" },
+  "hero": {
+    "badge": "New · AI Guide built into every portal",
+    "title1": "Run your whole visa agency",
+    "title2": "from one branded app",
+    "subtitle": "CRM, client portal, sub-agents, visa desk, ticketing, accounting and AI — under your agency's own name, logo and colours.",
+    "cta": "Start free trial", "secondary": "See pricing",
+    "points": ["{days}-day free trial", "No card needed", "Bangla & English"]
   },
-  "footer": { "rights": "All rights reserved.", "legal": "Terms · Privacy · Refunds · Acceptable use" },
-  "portal": { "welcome": "Welcome to {name}", "soon": "Your portal is being set up. Sign-in, onboarding and the dashboard arrive in the next steps.", "notFound": "Workspace not found", "notFoundBody": "There's no agency portal at this address.", "register": "Register your agency" },
-  "admin": { "title": "Platform admin", "body": "Internal tools for the Click Marketing Tools team. Sign-in arrives in Step 9." }
+  "mock": {
+    "url": "dhaka-visa.clickmarketingtools.com", "agency": "Dhaka Visa Centre",
+    "nav": ["Dashboard", "Leads", "Clients", "Visa files", "Payments", "Sub-agents", "Reports"],
+    "kpis": [["New leads", "128", "+18%"], ["Files in process", "46", "+6"], ["Collected this month", "৳8.4L", "+12%"]],
+    "pipeline": "Visa pipeline", "stages": ["Enquiry", "Documents", "Medical", "Visa", "Flight"],
+    "recent": "Recent clients",
+    "rows": [["Rahim Uddin", "Saudi · Work visa", "Medical"], ["Nusrat Jahan", "Malaysia · Work permit", "Visa stamped"], ["Karim Hossain", "UAE · Visit", "Documents"]],
+    "ai": "AI Guide", "aiText": "3 files are waiting for passport copies. Send reminders?", "paid": "Payment received", "paidAmount": "৳25,000"
+  },
+  "destinations": "Built for agencies sending people to",
+  "countries": ["Saudi Arabia", "UAE", "Malaysia", "Qatar", "Oman", "Kuwait", "Singapore", "Italy", "Romania", "Canada"],
+  "stats": [["15+", "modules & services"], ["2", "languages: বাংলা & English"], ["1 min", "to get your own portal"], ["24/7", "client self-service"]],
+  "features": {
+    "eyebrow": "Everything in one place", "title": "Tools for every desk in your agency",
+    "sub": "Turn on only what you need. Every module works together and shares one client record.",
+    "included": "In {plans}", "addon": "Add-on", "expert": "Expert service",
+    "expertTitle": "Expert services, on demand", "expertSub": "Request in the app. Our specialists review your case, then switch it on for your agency.", "reviewed": "Reviewed by specialists"
+  },
+  "spotlight": [
+    { "eyebrow": "White-label", "title": "Your brand. Your portal. In one minute.", "body": "Register and get yourname.clickmarketingtools.com instantly, with your logo and colours. Clients and sub-agents only ever see your agency.", "points": ["Your logo, colours and name everywhere", "Install it as an app on any phone", "Use your own domain when you're ready"], "tryColours": "Try a brand colour" },
+    { "eyebrow": "AI Guide", "title": "An assistant that knows your agency", "body": "The AI Guide walks your team through setup, finds stuck files, drafts client messages in Bangla or English, and answers \"how do I…\" questions.", "points": ["Daily summary of what needs attention", "Drafts reminders and follow-ups", "Learns your services and process"], "chat": [["user", "Which files are stuck this week?"], ["ai", "4 files: 3 waiting for passport copies, 1 medical report expired. Want me to message the clients?"]] },
+    { "eyebrow": "B2B network", "title": "Grow with sub-agents, stay in control", "body": "Give each sub-agent their own login, commission and file view. Track who brought which client and settle balances in one place.", "points": ["Separate logins and permissions", "Automatic commission tracking", "Shared files without sharing everything"], "agents": [["Sylhet Travels", "12 files", "৳42,000"], ["Cumilla Overseas", "8 files", "৳27,500"], ["Noakhali Link", "5 files", "৳16,000"]] }
+  ],
+  "how": { "eyebrow": "Getting started", "title": "Live in four simple steps", "steps": [["Register", "Tell us your agency name and pick your portal address."], ["Your portal is ready", "We set up your branded portal and sample data instantly."], ["Install the app", "Add it to phones and computers — no app store needed."], ["Activate services", "Turn on modules or request expert services as you grow."]] },
+  "pricing": {
+    "eyebrow": "Pricing", "title": "Simple pricing that grows with you", "subtitle": "Start free. Upgrade, downgrade or add services any time.",
+    "monthly": "Monthly", "yearly": "Yearly", "perMonth": "/month", "perYear": "/year", "save": "Save {pct}%", "saveUpTo": "Save up to {pct}%",
+    "trial": "{days}-day free trial on every plan · no card needed", "choose": "Start with {plan}", "popular": "Most popular",
+    "compare": "Compare plans", "feature": "Feature", "addons": "Add-ons", "addonsSub": "Add to any plan, monthly or yearly.",
+    "expert": "Expert services", "review": "Reviewed and activated by our specialists", "seeAll": "See full pricing", "from": "from",
+    "planBlurb": { "starter": "For new and small agencies getting organised.", "growth": "For growing agencies with staff and sub-agents.", "pro": "For established agencies that want AI and branches." },
+    "limits": { "staff_seats": "{n} staff seats", "staff_unlimited": "Unlimited staff", "ai_voice_minutes": "{n} AI call minutes" }
+  },
+  "faq": { "eyebrow": "FAQ", "title": "Questions agencies ask us", "items": [
+    ["Do my clients see Click Marketing Tools?", "No. Your portal shows your agency's name, logo and colours. Clients and sub-agents only see your brand."],
+    ["Can I try it before paying?", "Yes. Every plan starts with a free trial and you don't need a card to begin."],
+    ["Does it work in Bangla?", "Yes. The whole app works in Bangla and English, and each user can choose their language."],
+    ["How do I pay?", "bKash, SSLCommerz (cards and mobile banking) or international cards. Monthly or yearly — yearly saves money."],
+    ["Is my data safe?", "Each agency's data is isolated at the database level, backed up, and only your team can see it."],
+    ["What are expert services?", "Specialist help such as visa processing support or student admission support. You request it in the app and our team reviews and activates it."]
+  ] },
+  "cta": { "title": "Ready to run your agency from one app?", "sub": "Get your branded portal in a minute. Free to start.", "button": "Start free trial", "talk": "Talk to us" },
+  "footer": {
+    "about": "White-label software for visa, immigration and overseas-recruitment agencies in Bangladesh and beyond.",
+    "product": "Product", "company": "Company", "legal": "Legal",
+    "links": { "about": "About", "contact": "Contact", "help": "Help centre", "terms": "Terms", "privacy": "Privacy", "refunds": "Refunds", "aup": "Acceptable use" },
+    "rights": "All rights reserved.", "made": "Made in Bangladesh"
+  },
+  "portal": {
+    "welcome": "Welcome to {name}", "sub": "Track your application, upload documents and talk to our team — all in one place.",
+    "login": "Sign in", "email": "Email or phone", "password": "Password", "forgot": "Forgot password?", "signin": "Sign in", "soon": "Sign-in opens with the next update.",
+    "features": [["Track your file", "See every step of your visa process."], ["Upload documents", "Send passport and papers securely."], ["Pay online", "bKash, cards and mobile banking."]],
+    "notFound": "Workspace not found", "notFoundBody": "There's no agency portal at this address. Check the link or register your own agency.", "register": "Register your agency", "home": "Go to homepage",
+    "poweredBy": "Powered by Click Marketing Tools"
+  },
+  "admin": { "title": "Platform admin", "body": "Internal tools for the Click Marketing Tools team. Sign-in arrives with the admin module." }
 }
