@@ -3,6 +3,7 @@ import { PortalShell } from "@/components/portal/PortalShell";
 import { SiteEditor } from "@/components/portal/SiteEditor";
 import { TenantNotFound } from "@/components/portal/TenantNotFound";
 import { UpgradeCard } from "@/components/portal/UpgradeCard";
+import { VisaEmbedCard } from "@/components/visa/VisaEmbedCard";
 import type { PayInfo } from "@/components/portal/Checkout";
 import { requirePortal } from "@/lib/portal";
 import { ROOT_DOMAIN } from "@/lib/supabase/config";
@@ -21,5 +22,5 @@ export default async function Website({ params }: { params: Promise<{ slug: stri
   const { data: site } = await ctx.sb.from("tenant_sites").select("*").eq("tenant_id", ctx.tenant.id).maybeSingle();
   const h = await headers(); const host = h.get("x-forwarded-host") ?? h.get("host") ?? ""; const proto = h.get("x-forwarded-proto") ?? "https";
   const siteUrl = ctx.base ? `${proto}://${host}${ctx.base}` : `https://${slug}.${ROOT_DOMAIN}`;
-  return shell(<div className="mx-auto max-w-5xl">{site ? <SiteEditor site={site as never} siteUrl={siteUrl} previewUrl={`${ctx.base || ""}/?preview=1`} bn={bn} /> : null}</div>);
+  return shell(<div className="mx-auto max-w-5xl space-y-6">{site ? <SiteEditor site={site as never} siteUrl={siteUrl} previewUrl={`${ctx.base || ""}/?preview=1`} bn={bn} /> : null}<VisaEmbedCard slug={slug} bn={bn} pageUrl={`${siteUrl}/visa-check`} origin={`${proto}://${host}`} /></div>);
 }
