@@ -1,4 +1,4 @@
-import { Briefcase, Calculator, CheckSquare, FileText, Folder, Inbox, LayoutDashboard, Network, Percent, Plane, Receipt, Settings, Users, Wallet, type LucideIcon } from "lucide-react";
+import { Bell, Briefcase, Calculator, CheckSquare, CreditCard, FileText, Folder, Globe, History, Inbox, LayoutDashboard, Network, Percent, PhoneCall, Plane, Plug, Receipt, Settings, Store, Users, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { TenantNotFound } from "@/components/portal/TenantNotFound";
@@ -6,7 +6,7 @@ import { STAFF_NAV } from "@/lib/modules";
 import { requirePortal } from "@/lib/portal";
 
 export const dynamic = "force-dynamic";
-const ICONS: Record<string, LucideIcon> = { layout: LayoutDashboard, inbox: Inbox, users: Users, "file-text": FileText, folder: Folder, wallet: Wallet, plane: Plane, network: Network, percent: Percent, "check-square": CheckSquare, receipt: Receipt, calculator: Calculator, briefcase: Briefcase, settings: Settings };
+const ICONS: Record<string, LucideIcon> = { layout: LayoutDashboard, inbox: Inbox, users: Users, "file-text": FileText, folder: Folder, wallet: Wallet, plane: Plane, network: Network, percent: Percent, "check-square": CheckSquare, receipt: Receipt, calculator: Calculator, briefcase: Briefcase, settings: Settings, store: Store, "credit-card": CreditCard, bell: Bell, globe: Globe, plug: Plug, "phone-call": PhoneCall, history: History };
 
 /** Phone menu: every module as a glass tile. */
 export default async function More({ params }: { params: Promise<{ slug: string }> }) {

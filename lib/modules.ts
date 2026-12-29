@@ -15,7 +15,7 @@ export type Field = {
 export type ModuleDef = {
   key: string; table: string; title: L; subtitle: L; icon: string;
   select: string; order: string; fields: Field[]; primary: string; secondary?: string[];
-  readOnly?: boolean; noDelete?: boolean; actions?: ("convert_lead" | "open_file")[]; empty: L;
+  readOnly?: boolean; noDelete?: boolean; actions?: ("convert_lead" | "open_file" | "start_campaign")[]; empty: L; hideNav?: boolean;
 };
 
 const o = (v: string, bn: string, en: string) => ({ value: v, label: [bn, en] as L });
@@ -162,11 +162,67 @@ export const MODULES: Record<string, ModuleDef> = {
     ] },
 };
 
-export type NavKey = keyof typeof MODULES | "dashboard" | "staff" | "settings" | "more" | "billing" | "marketplace" | "notifications" | "profile";
+const CALL_STATUS = [o("queued", "সারিতে", "Queued"), o("ringing", "রিং হচ্ছে", "Ringing"), o("in_progress", "কথা চলছে", "In progress"), o("completed", "সম্পন্ন", "Completed"),
+  o("no_answer", "ধরেনি", "No answer"), o("busy", "ব্যস্ত", "Busy"), o("failed", "ব্যর্থ", "Failed"), o("cancelled", "বাতিল", "Cancelled")];
+const CAMPAIGN_STATUS = [o("draft", "ড্রাফট", "Draft"), o("running", "চলছে", "Running"), o("paused", "বিরতি", "Paused"), o("completed", "শেষ", "Completed")];
+const TARGET = [o("new_leads", "নতুন লিড", "New leads"), o("all_leads", "সব লিড", "All leads"), o("clients_with_due", "বকেয়া আছে এমন ক্লায়েন্ট", "Clients with dues"), o("all_clients", "সব ক্লায়েন্ট", "All clients")];
+const AGENT_KIND = [o("ai", "এআই এজেন্ট", "AI agent"), o("human", "মানুষ (কল সেন্টার)", "Human (call center)")];
+const LANG = [o("bn", "বাংলা", "Bangla"), o("en", "ইংরেজি", "English"), o("hi", "হিন্দি", "Hindi"), o("ar", "আরবি", "Arabic")];
+
+Object.assign(MODULES, {
+  "call-agents": { key: "call-agents", table: "call_agents", title: ["কল এজেন্ট", "Call agents"], subtitle: ["এআই ভয়েস এজেন্ট ও কল সেন্টার স্টাফ", "AI voice agents and call-center staff"], icon: "headset",
+    select: "*", order: "created_at", primary: "name", empty: ["কোনো এজেন্ট নেই", "No agents yet"], hideNav: true,
+    fields: [
+      { key: "name", label: ["নাম", "Name"], type: "text", required: true, list: true },
+      { key: "kind", label: ["ধরন", "Type"], type: "select", options: AGENT_KIND, list: true },
+      { key: "language", label: ["ভাষা", "Language"], type: "select", options: LANG, list: true },
+      { key: "voice", label: ["ভয়েস", "Voice"], type: "text", list: true },
+      { key: "greeting", label: ["শুরুর কথা", "Greeting"], type: "textarea", wide: true },
+      { key: "instructions", label: ["এজেন্টের নির্দেশনা (স্ক্রিপ্ট)", "Instructions (script)"], type: "textarea", wide: true },
+      { key: "goal", label: ["কলের লক্ষ্য", "Call goal"], type: "text", wide: true },
+      { key: "max_call_seconds", label: ["সর্বোচ্চ সময় (সেকেন্ড)", "Max length (seconds)"], type: "number" },
+    ] },
+  campaigns: { key: "campaigns", table: "call_campaigns", title: ["কল ক্যাম্পেইন", "Call campaigns"], subtitle: ["লিড/ক্লায়েন্টদের একসাথে কল", "Call leads or clients in bulk"], icon: "megaphone",
+    select: "*, call_agents(name)", order: "created_at", primary: "name", actions: ["start_campaign"], empty: ["কোনো ক্যাম্পেইন নেই", "No campaigns yet"], hideNav: true,
+    fields: [
+      { key: "name", label: ["নাম", "Name"], type: "text", required: true, list: true },
+      { key: "agent_id", label: ["এজেন্ট", "Agent"], type: "ref", ref: { table: "call_agents", label: "name" }, list: true },
+      { key: "target", label: ["কাকে কল", "Who to call"], type: "select", options: TARGET, list: true },
+      { key: "status", label: ["অবস্থা", "Status"], type: "select", options: CAMPAIGN_STATUS, list: true, inline: true },
+      { key: "scheduled_at", label: ["শুরুর তারিখ", "Start date"], type: "date", list: true },
+      { key: "notes", label: ["নোট", "Notes"], type: "textarea", wide: true },
+    ] },
+  calls: { key: "calls", table: "calls", title: ["কল লগ", "Call log"], subtitle: ["প্রতিটি কল, ফলাফল ও সারাংশ", "Every call, outcome and summary"], icon: "phone",
+    select: "*, call_agents(name), crm_leads(full_name), clients(full_name)", order: "created_at", primary: "phone", empty: ["এখনো কোনো কল নেই", "No calls yet"], hideNav: true,
+    fields: [
+      { key: "phone", label: ["নম্বর", "Number"], type: "tel", required: true, list: true },
+      { key: "lead_id", label: ["লিড", "Lead"], type: "ref", ref: { table: "crm_leads", label: "full_name" }, list: true },
+      { key: "client_id", label: ["ক্লায়েন্ট", "Client"], type: "ref", ref: { table: "clients", label: "full_name" } },
+      { key: "agent_id", label: ["এজেন্ট", "Agent"], type: "ref", ref: { table: "call_agents", label: "name" }, list: true },
+      { key: "status", label: ["অবস্থা", "Status"], type: "select", options: CALL_STATUS, list: true, inline: true },
+      { key: "duration_sec", label: ["সময় (সে.)", "Duration (s)"], type: "number", list: true },
+      { key: "outcome", label: ["ফলাফল", "Outcome"], type: "text", list: true },
+      { key: "summary", label: ["সারাংশ", "Summary"], type: "textarea", wide: true },
+    ] },
+  activity: { key: "activity", table: "audit_logs", title: ["অ্যাক্টিভিটি লগ", "Activity log"], subtitle: ["কে কখন কী করেছে — ক্লায়েন্ট, ফাইল, পেমেন্ট সবকিছুর অডিট", "Who did what and when — audit of clients, files, payments and more"], icon: "history",
+    select: "id,action,entity,entity_id,created_at,actor_user_id", order: "created_at", primary: "entity", readOnly: true, empty: ["এখনো কোনো অ্যাক্টিভিটি নেই", "No activity yet"],
+    fields: [
+      { key: "created_at", label: ["সময়", "When"], type: "date", list: true },
+      { key: "action", label: ["কাজ", "Action"], type: "text", list: true },
+      { key: "entity", label: ["কোথায়", "Record"], type: "text", list: true },
+      { key: "entity_id", label: ["আইডি", "ID"], type: "text", list: true },
+    ] },
+} satisfies Record<string, ModuleDef>);
+
+export type NavKey = string;
 export const STAFF_NAV: { key: NavKey; label: L; icon: string }[] = [
   { key: "dashboard", label: ["ড্যাশবোর্ড", "Dashboard"], icon: "layout" },
-  ...Object.values(MODULES).map((m) => ({ key: m.key as NavKey, label: m.title, icon: m.icon })),
+  ...Object.values(MODULES).filter((m) => !m.hideNav && m.key !== "activity").map((m) => ({ key: m.key as NavKey, label: m.title, icon: m.icon })),
+  { key: "call-center", label: ["কল সেন্টার", "Call center"], icon: "phone-call" },
+  { key: "website", label: ["ওয়েবসাইট", "Website"], icon: "globe" },
+  { key: "integrations", label: ["ইন্টিগ্রেশন", "Integrations"], icon: "plug" },
   { key: "staff", label: ["স্টাফ", "Staff"], icon: "briefcase" },
+  { key: "activity", label: ["অ্যাক্টিভিটি লগ", "Activity log"], icon: "history" },
   { key: "marketplace", label: ["মার্কেটপ্লেস", "Marketplace"], icon: "store" },
   { key: "billing", label: ["প্ল্যান ও বিলিং", "Plan & billing"], icon: "credit-card" },
   { key: "settings", label: ["সেটিংস", "Settings"], icon: "settings" },
@@ -181,4 +237,5 @@ export const CLIENT_NAV: { key: NavKey; label: L; icon: string }[] = [
 ];
 // fallback when platform_settings.module_services is missing
 export const MODULE_SERVICE: Record<string, string> = { leads: "crm", clients: "crm", files: "crm", documents: "documents", payments: "erp", expenses: "erp", accounts: "erp",
-  "sub-agents": "b2b", commissions: "b2b", tasks: "staff_office", staff: "staff_office", tickets: "air_ticketing" };
+  "sub-agents": "b2b", commissions: "b2b", tasks: "staff_office", staff: "staff_office", tickets: "air_ticketing",
+  website: "b2c_portal", integrations: "crm", activity: "crm", "call-center": "ai_voice", "call-agents": "ai_voice", campaigns: "ai_voice", calls: "ai_voice" };

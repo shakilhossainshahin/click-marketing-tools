@@ -10,6 +10,13 @@ from .tenancy import resolve_host
 
 app = FastAPI(title="Click Marketing Tools API", docs_url="/api/py/docs", openapi_url="/api/py/openapi.json")
 
+from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+from .public_api import router as public_router  # noqa: E402
+
+# Agencies' own websites post leads from any domain (API key / slug decides where they go)
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["POST", "OPTIONS"], allow_headers=["*"])
+app.include_router(public_router)
+
 
 @app.get("/api/py/health")
 def health(settings: Settings = Depends(get_settings)):
