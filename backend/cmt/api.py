@@ -16,6 +16,8 @@ from .public_api import router as public_router  # noqa: E402
 # Agencies' own websites post leads from any domain (API key / slug decides where they go)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["POST", "OPTIONS"], allow_headers=["*"])
 app.include_router(public_router)
+from .integrations import router as integrations_router  # noqa: E402
+app.include_router(integrations_router)
 
 
 @app.get("/api/py/health")

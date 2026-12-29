@@ -7,14 +7,14 @@ import { Faq } from "@/components/Faq";
 import { Icon } from "@/components/Icon";
 import { AgentsMockup, ChatMockup, DashboardMockup } from "@/components/Mockups";
 import { PricingTable } from "@/components/PricingTable";
-import { api } from "@/lib/api";
+import { getCatalog } from "@/lib/catalog";
 import { getMessages, pick } from "@/lib/i18n";
 import { fill } from "@/lib/t";
 
 // Marketing sections, shared by the home page and the individual pages. Data comes from the catalogue API.
 async function ctx(locale: string) {
   const t = getMessages(locale);
-  const catalog = await api.catalog();
+  const catalog = await getCatalog();
   const planName = Object.fromEntries(catalog.plans.map((p) => [p.code, pick(p, "name", locale)]));
   const modules = catalog.services.filter((s) => s.category !== "expert_service");
   const expert = catalog.services.filter((s) => s.category === "expert_service");

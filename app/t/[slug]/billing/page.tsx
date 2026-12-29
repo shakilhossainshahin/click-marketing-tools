@@ -1,5 +1,6 @@
 import { CalendarClock, Receipt, Sparkles } from "lucide-react";
 import { BillingPlans } from "@/components/portal/BillingPlans";
+import { Checkout } from "@/components/portal/Checkout";
 import type { PayInfo } from "@/components/portal/Checkout";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { TenantNotFound } from "@/components/portal/TenantNotFound";
@@ -24,6 +25,7 @@ export default async function Billing({ params }: { params: Promise<{ slug: stri
     ctx.sb.from("payments").select("id,amount,status,provider_txn_id,created_at,orders(items)").eq("tenant_id", ctx.tenant.id).order("created_at", { ascending: false }).limit(20),
     ctx.sb.from("invoices").select("id,number,issued_at,status").eq("tenant_id", ctx.tenant.id).order("created_at", { ascending: false }).limit(20),
   ]);
+  const { data: addons } = await ctx.sb.from("service_activations").select("id,service_code,status,current_period_end,services(name_bn,name_en,monthly_price,category)").eq("tenant_id", ctx.tenant.id).in("status", ["active", "pending_payment", "pending_review"]).order("created_at");
   const plan = (plans ?? []).find((p) => p.code === ent?.plan);
   const trial = ent?.status === "trialing";
   return (
@@ -38,6 +40,15 @@ export default async function Billing({ params }: { params: Promise<{ slug: stri
           <div className="flex items-center gap-3"><Sparkles className="h-9 w-9 text-brand" /><div><p className="text-sm text-slate-500">{bn ? "চালু সার্ভিস" : "Active services"}</p><p className="text-xl font-extrabold">{ent?.services.length ?? 0}</p></div></div>
         </section>
         <BillingPlans plans={plans ?? []} services={services ?? []} current={ent?.plan ?? ""} tenantId={ctx.tenant.id} pay={(pay?.value ?? {}) as PayInfo} bn={bn} />
+        <section className="card p-5">
+          <h2 className="font-bold">{bn ? "অ্যাড-অন সাবস্ক্রিপশন" : "Add-on subscriptions"}</h2>
+          {addons?.length ? <ul className="mt-3 divide-y divide-[var(--line-soft)]">{addons.map((a) => { const sv = a.services as unknown as { name_bn: string; name_en: string; monthly_price: number; category: string } | null;
+            const days = a.current_period_end ? Math.ceil((new Date(a.current_period_end).getTime() - Date.now()) / 86400000) : null; return (
+            <li key={a.id} className="flex flex-col gap-3 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+              <span><b>{bn ? sv?.name_bn : sv?.name_en}</b><span className="block text-xs text-slate-500">{a.status === "active" ? (days != null ? (bn ? `${days} দিন বাকি` : `${days} days left`) : (bn ? "চালু" : "Active")) : (bn ? "অপেক্ষমাণ" : "Pending")}</span></span>
+              {a.status === "active" && sv?.category !== "expert_service" && ["tenant_owner", "tenant_admin"].includes(ctx.role) && <span className="sm:w-56"><Checkout tenantId={ctx.tenant.id} items={[{ type: "service", code: a.service_code }]} cycle="monthly" pay={(pay?.value ?? {}) as PayInfo} bn={bn} primary={false} label={`${bn ? "নবায়ন" : "Renew"} · ${formatMoney(sv?.monthly_price ?? 0, "BDT", loc)}`} /></span>}
+            </li>); })}</ul> : <p className="mt-3 text-sm text-slate-500">{bn ? "কোনো অ্যাড-অন নেই — মার্কেটপ্লেস থেকে সাবস্ক্রাইব করুন।" : "No add-ons yet — subscribe from the Marketplace."}</p>}
+        </section>
         <div className="grid gap-6 lg:grid-cols-2">
           <section className="card p-5">
             <h2 className="font-bold">{bn ? "পেমেন্ট" : "Payments"}</h2>

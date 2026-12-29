@@ -26,10 +26,17 @@ export async function portalBase(slug: string): Promise<string> {
   return onSub ? "" : `/portal/${slug}`;
 }
 
+/** Signed-in identity from the session JWT, verified locally (no auth-server round trip; refreshes if expired). */
+export const getIdentity = cache(async () => {
+  const sb = await supabaseServer();
+  const { data } = await sb.auth.getClaims().catch(() => ({ data: null }));
+  const c = data?.claims as { sub?: string; email?: string } | undefined;
+  return { sb, user: c?.sub ? { id: c.sub, email: c.email ?? "" } : null };
+});
+
 /** The signed-in user and their role in this tenant (null when signed out or not a member). */
 export async function getMember(tenantId: string) {
-  const sb = await supabaseServer();
-  const { data: { user } } = await sb.auth.getUser();
+  const { sb, user } = await getIdentity();
   if (!user) return { sb, user: null, role: null as string | null };
   const { data } = await sb.from("memberships").select("role,status").eq("tenant_id", tenantId).eq("user_id", user.id).maybeSingle();
   return { sb, user, role: data?.status === "active" ? (data.role as string) : null };
@@ -37,15 +44,27 @@ export async function getMember(tenantId: string) {
 
 export const STAFF_ROLES = ["tenant_owner", "tenant_admin", "staff"];
 
+export type Unlock = { service: string; plans: string[] | null; addon_price: number | null; category: string | null };
+export type PortalCtx = {
+  tenant: PortalTenant; user_id: string | null; role: string | null; user_name: string | null; plan: string | null; plan_status: string | null;
+  period_end: string | null; locked: string[]; unlock: Record<string, Unlock>; unread: number;
+};
+
+/** Everything a portal page needs in ONE database call (tenant, role, name, plan locks, unread). Cached per request. */
+export const getPortal = cache(async (slug: string) => {
+  const { sb, user } = await getIdentity();
+  const { data } = await sb.rpc("portal_context", { p_slug: slug });
+  return { sb, user, ctx: (data ?? null) as PortalCtx | null };
+});
+
 /** Guard for signed-in portal pages: tenant + member + role, or redirect to the portal sign-in. */
 export async function requirePortal(slug: string, opts: { staff?: boolean } = {}) {
   const { redirect } = await import("next/navigation");
-  const tenant = await getTenant(slug);
-  if (!tenant) return null;
+  const { sb, user, ctx } = await getPortal(slug);
+  if (!ctx) return null;
   const base = await portalBase(slug);
-  const { sb, user, role } = await getMember(tenant.id);
-  if (!user || !role) redirect(`${base}/login`);
-  if (opts.staff && !STAFF_ROLES.includes(role!)) redirect(`${base}/dashboard`);
-  const { data: profile } = await sb.from("profiles").select("full_name").eq("user_id", user!.id).maybeSingle();
-  return { tenant, base, sb, user: user!, role: role!, userName: profile?.full_name || user!.email || "", locale: tenant.locale_default };
+  if (!user || !ctx.role) redirect(`${base}/login`);
+  if (opts.staff && !STAFF_ROLES.includes(ctx.role!)) redirect(`${base}/dashboard`);
+  return { tenant: ctx.tenant, base, sb, user: user!, role: ctx.role!, userName: ctx.user_name || user!.email || "", locale: ctx.tenant.locale_default,
+           locked: new Set(ctx.locked), unlock: ctx.unlock, unread: ctx.unread, plan: ctx.plan };
 }

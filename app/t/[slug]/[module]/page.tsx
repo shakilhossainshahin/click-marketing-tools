@@ -5,7 +5,7 @@ import { ModuleTable } from "@/components/portal/ModuleTable";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { TenantNotFound } from "@/components/portal/TenantNotFound";
 import { UpgradeCard } from "@/components/portal/UpgradeCard";
-import { getEntitlements } from "@/lib/entitlements";
+import type { PayInfo } from "@/components/portal/Checkout";
 import { MODULES, type NavKey } from "@/lib/modules";
 import { requirePortal, STAFF_ROLES } from "@/lib/portal";
 
@@ -40,10 +40,9 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
     return shell(<div className="mx-auto max-w-4xl"><ClientPayments pays={pays ?? []} fee={(apps ?? []).reduce((a, x) => a + x.total_fee, 0)} bn={bn} /></div>);
   }
 
-  const { locked, serviceFor } = await getEntitlements(ctx.tenant.id);
-  if (locked.has(module)) {
-    const { data: svc } = await ctx.sb.from("services").select("included_in_plans").eq("code", serviceFor[module]).maybeSingle();
-    return shell(<UpgradeCard base={ctx.base} bn={bn} title={bn ? MODULES[module].title[0] : MODULES[module].title[1]} plans={(svc?.included_in_plans ?? []).map((p: string) => p[0].toUpperCase() + p.slice(1))} />);
+  if (ctx.locked.has(module)) {
+    const { data: pay } = await ctx.sb.from("platform_settings").select("value").eq("key", "payment_instructions").maybeSingle();
+    return shell(<UpgradeCard base={ctx.base} bn={bn} title={bn ? MODULES[module].title[0] : MODULES[module].title[1]} unlock={ctx.unlock[module]} tenantId={ctx.tenant.id} pay={(pay?.value ?? {}) as PayInfo} canBuy={["tenant_owner", "tenant_admin"].includes(ctx.role)} />);
   }
   return shell(<div className="mx-auto max-w-7xl"><ModuleTable moduleKey={module} tenantId={ctx.tenant.id} locale={ctx.locale} /></div>);
 }

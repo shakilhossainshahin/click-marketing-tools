@@ -2,19 +2,18 @@ import { Check, Minus, ShieldCheck } from "lucide-react";
 import { Faq } from "@/components/Faq";
 import { Icon } from "@/components/Icon";
 import { PricingTable } from "@/components/PricingTable";
-import { api } from "@/lib/api";
+import { getCatalog } from "@/lib/catalog";
 import { getMessages, pick } from "@/lib/i18n";
 import { formatMoney } from "@/lib/money";
 import { fill } from "@/lib/t";
 
-// Reads live data from the API, so render per request (never at build time).
-export const dynamic = "force-dynamic";
+export const revalidate = 300; // cached page, refreshed every 5 minutes
 
 export default async function Pricing({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const m = getMessages(locale);
   const t = m.pricing;
-  const catalog = await api.catalog();
+  const catalog = await getCatalog();
   const addons = catalog.services.filter((s) => s.category === "addon");
   const expert = catalog.services.filter((s) => s.category === "expert_service");
 

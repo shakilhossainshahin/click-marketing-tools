@@ -2,6 +2,7 @@
 import { CheckCircle2, Loader2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { apiPost } from "@/lib/links";
 import { formatMoney } from "@/lib/money";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
@@ -25,6 +26,14 @@ export function Checkout({ tenantId, items, cycle, pay, bn, label, primary = tru
     e.preventDefault(); if (!order) return; setBusy(true); setErr("");
     const { error } = await sb.rpc("submit_manual_payment", { p_order: order.order_id, p_method: method, p_reference: ref });
     setBusy(false); if (error) { setErr(error.message); return; } setDone(true); router.refresh();
+  }
+  async function payOnline() {
+    if (!order) return; setBusy(true); setErr("");
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await apiPost<{ connected: boolean; url?: string }>("/payments/sslcommerz/init", { order_id: order.order_id }, session?.access_token);
+    setBusy(false);
+    if (r.ok && r.data.url) { window.location.href = r.data.url; return; }
+    setErr(bn ? "অনলাইন পেমেন্ট এখনো চালু হয়নি — নিচে বিকাশ/ব্যাংকে পেমেন্ট করে ট্রানজেকশন আইডি দিন।" : "Online payment isn't switched on yet — pay by bKash/bank below and enter the transaction ID.");
   }
   const close = () => { setOrder(null); setDone(false); setRef(""); setErr(""); };
   return (
