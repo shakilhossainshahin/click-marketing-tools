@@ -3,7 +3,7 @@ import {
   Receipt, Settings, Users, Wallet, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { AiGuide } from "@/components/portal/AiGuide";
+import { Sparkles, AiWidget } from "@/components/portal/AiWidget";
 import { SignOutButton } from "@/components/portal/SignOutButton";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { CLIENT_NAV, STAFF_NAV, type NavKey } from "@/lib/modules";
@@ -13,7 +13,7 @@ import { themeVars } from "@/lib/theme";
 const ICONS: Record<string, LucideIcon> = {
   layout: LayoutDashboard, inbox: Inbox, users: Users, "file-text": FileText, folder: Folder, wallet: Wallet, plane: Plane, network: Network,
   percent: Percent, "check-square": CheckSquare, receipt: Receipt, calculator: Calculator, briefcase: Briefcase, settings: Settings,
-  store: Store, "credit-card": CreditCard, bell: Bell, user: User, globe: Globe, plug: Plug, "phone-call": PhoneCall, history: History, headset: Headset, megaphone: Megaphone, phone: Phone,
+  store: Store, "credit-card": CreditCard, bell: Bell, user: User, globe: Globe, plug: Plug, "phone-call": PhoneCall, history: History, sparkles: Sparkles, headset: Headset, megaphone: Megaphone, phone: Phone,
 };
 export const navHref = (base: string, key: string) => `${base}/${key}`;
 
@@ -72,7 +72,6 @@ export async function PortalShell({ tenant, base, role, userName, locale, active
           <div className="hidden text-sm text-slate-500 lg:block">{bn ? "স্বাগতম" : "Welcome"}, <span className="font-semibold text-ink">{userName}</span></div>
           <div className="flex items-center gap-1">
             <ThemeToggle />
-            {staff ? <AiGuide tenantId={tenant.id} bn={bn} /> : <Link href={navHref(base, "profile")} className="rounded-lg p-2 text-slate-500 hover:bg-[var(--tint-2)]" aria-label="Profile"><Bot className="h-5 w-5" /></Link>}
             <Link href={navHref(base, "notifications")} className="relative rounded-lg p-2 text-slate-500 hover:bg-[var(--tint-2)]" aria-label="Notifications"><Bell className="h-5 w-5" />{!!unread && <span className="glow-dot absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-[var(--on-brand)]">{unread > 9 ? "9+" : unread}</span>}</Link>
             <span className="lg:hidden"><SignOutButton compact label={bn ? "লগআউট" : "Sign out"} to={base || "/"} /></span>
           </div>
@@ -80,6 +79,8 @@ export async function PortalShell({ tenant, base, role, userName, locale, active
       </header>
 
       <main className="px-4 pb-32 pt-6 sm:px-6 lg:ml-64 lg:pb-12">{children}</main>
+
+      <AiWidget slug={tenant.slug} base={base} bn={bn} staff={staff} canTrain={["tenant_owner", "tenant_admin"].includes(role)} />
 
       <nav className="fixed inset-x-3 bottom-3 z-30 rounded-3xl border border-[var(--line)] bg-[var(--panel)] pb-[env(safe-area-inset-bottom)] shadow-[0_20px_50px_-15px_rgba(0,0,0,.9)] backdrop-blur-2xl lg:hidden">
         <div className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0,1fr))` }}>

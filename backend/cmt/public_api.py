@@ -96,11 +96,14 @@ def dispatch_calls(body: Dispatch, authorization: str | None = Header(default=No
         return {"status": "not_connected", "queued": stats[0].get("queued", 0) if stats else 0,
                 "message": "Connect a voice provider (Vapi) on the server to start dialing."}
     q = _rest(settings, token, "GET", "calls", params={"tenant_id": f"eq.{body.tenant_id}", "status": "eq.queued",
-                                                         "select": "id,phone,call_agents(name,language,greeting,instructions,goal,max_call_seconds)",
+                                                         "select": "id,phone,call_agents(name,language,greeting,instructions,goal,max_call_seconds,ai_agents(name,persona,instructions,skill_ids))",
                                                          "limit": str(body.limit), "order": "created_at.asc"})
     sent = 0
     for c in q.json() if q.status_code < 400 else []:
         a = c.get("call_agents") or {}
+        ty = a.get("ai_agents") or {}   # trained in TY AI: its persona + instructions drive the call
+        if ty:
+            a = {**a, "instructions": "\n".join(x for x in [ty.get("persona"), ty.get("instructions"), a.get("instructions")] if x)}
         r = httpx.post("https://api.vapi.ai/call", timeout=20, headers={"Authorization": f"Bearer {vapi_key}"}, json={
             "phoneNumberId": phone_id, "customer": {"number": c["phone"]},
             "assistant": {"name": a.get("name", "Agent"), "firstMessage": a.get("greeting") or "Assalamu alaikum!",

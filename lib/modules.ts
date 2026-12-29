@@ -175,6 +175,7 @@ Object.assign(MODULES, {
     fields: [
       { key: "name", label: ["নাম", "Name"], type: "text", required: true, list: true },
       { key: "kind", label: ["ধরন", "Type"], type: "select", options: AGENT_KIND, list: true },
+      { key: "ai_agent_id", label: ["TY AI এজেন্ট (ট্রেনড)", "TY AI agent (trained)"], type: "ref", ref: { table: "ai_agents", label: "name" }, list: true },
       { key: "language", label: ["ভাষা", "Language"], type: "select", options: LANG, list: true },
       { key: "voice", label: ["ভয়েস", "Voice"], type: "text", list: true },
       { key: "greeting", label: ["শুরুর কথা", "Greeting"], type: "textarea", wide: true },
@@ -218,6 +219,7 @@ export type NavKey = string;
 export const STAFF_NAV: { key: NavKey; label: L; icon: string }[] = [
   { key: "dashboard", label: ["ড্যাশবোর্ড", "Dashboard"], icon: "layout" },
   ...Object.values(MODULES).filter((m) => !m.hideNav && m.key !== "activity").map((m) => ({ key: m.key as NavKey, label: m.title, icon: m.icon })),
+  { key: "ty-ai", label: ["TY AI", "TY AI"], icon: "sparkles" },
   { key: "call-center", label: ["কল সেন্টার", "Call center"], icon: "phone-call" },
   { key: "website", label: ["ওয়েবসাইট", "Website"], icon: "globe" },
   { key: "integrations", label: ["ইন্টিগ্রেশন", "Integrations"], icon: "plug" },
@@ -237,5 +239,5 @@ export const CLIENT_NAV: { key: NavKey; label: L; icon: string }[] = [
 ];
 // fallback when platform_settings.module_services is missing
 export const MODULE_SERVICE: Record<string, string> = { leads: "crm", clients: "crm", files: "crm", documents: "documents", payments: "erp", expenses: "erp", accounts: "erp",
-  "sub-agents": "b2b", commissions: "b2b", tasks: "staff_office", staff: "staff_office", tickets: "air_ticketing",
+  "sub-agents": "b2b", commissions: "b2b", tasks: "staff_office", staff: "staff_office", tickets: "air_ticketing", "ty-ai": "ai_manager",
   website: "b2c_portal", integrations: "crm", activity: "crm", "call-center": "ai_voice", "call-agents": "ai_voice", campaigns: "ai_voice", calls: "ai_voice" };
