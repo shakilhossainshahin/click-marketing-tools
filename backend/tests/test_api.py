@@ -71,5 +71,17 @@ def test_dispatch_requires_login():
 def test_integrations_status_and_ai_needs_login():
     s = client.get("/api/py/integrations/status").json()
     assert {"ai_guide", "voice", "online_payment", "sms", "email_codes"} <= set(s) and s["ai_guide"]["connected"] is False
-    assert client.post("/api/py/ai/chat", json={"tenant_id": "x", "messages": [{"role": "user", "content": "hi"}]}).status_code == 401
+    assert client.post("/api/py/ai/chat", json={"slug": "x", "messages": [{"role": "user", "content": "hi"}]}).status_code == 401
+    assert client.post("/api/py/ai/train", json={"skill_id": "x"}).status_code == 401
     assert client.post("/api/py/payments/sslcommerz/init", json={"order_id": "x"}).json() == {"connected": False}
+
+
+def test_offline_manager_answers():
+    from cmt.integrations import _offline_answer
+    ctx = {"role": "tenant_owner", "snapshot": {"plan": "starter (trialing)", "leads_open": 4, "leads_today": 1, "files_open": 2, "pipeline": {"medical": 2},
+           "revenue_month": 150000, "stale_new_leads": 2, "clients_with_dues": [{"full_name": "Rahim", "file_no": "F-1", "due": 300000}]}}
+    assert "Rahim" in _offline_answer("who has dues?", ctx, False)
+    assert "OPENAI_API_KEY" in _offline_answer("what connections do I need", ctx, False)
+    assert "stale" in _offline_answer("how is business", ctx, False)
+    c = {"role": "customer", "snapshot": {"files": [{"file_no": "F-9", "country": "UAE", "stage": "visa"}], "paid": 5000, "documents": [{"type": "photo", "status": "requested"}]}}
+    assert "F-9" in _offline_answer("status?", c, False) and "photo" in _offline_answer("status?", c, False)

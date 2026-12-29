@@ -236,4 +236,21 @@ const anonPc = (await q(`select portal_context('gate-agency') c`))[0].c;
 check('anon portal_context: branding only, no role', anonPc.role === null && anonPc.tenant.name === 'Gate Agency');
 await db.exec(`reset role;`);
 
+// ---------- TY AI (migration 10) ----------
+await db.exec(`reset role; update platform_settings set value = jsonb_set(value, '{trial_unlocks_all}', 'true') where key='billing'`);
+await as(G);
+const sk = (await q(`insert into ai_skills (tenant_id, name, kind, content) values ($1,'Saudi work visa','knowledge','Medical at GAMCA, then MOFA, then visa stamping.') returning id`, [gt]))[0].id;
+const agt = (await q(`insert into ai_agents (tenant_id, name, role, instructions, skill_ids, deployed_to) values ($1,'Manager AI','manager','Run the agency',$2,'{dashboard}') returning id`, [gt, `{${sk}}`]))[0].id;
+const ctxs = (await q(`select ai_context('gate-agency') c`))[0].c;
+check('ai_context: staff gets deployed agent + skills + business snapshot', ctxs.agent?.id === agt && ctxs.skills.length === 1 && 'files_open' in ctxs.snapshot && ctxs.deployment === 'dashboard');
+await db.exec(`reset role; update platform_settings set value = jsonb_set(value, '{trial_unlocks_all}', 'false') where key='billing'`);
+await as(G);
+let tyLocked = false; try { await q(`insert into ai_skills (tenant_id, name) values ($1,'x')`, [gt]); } catch { tyLocked = true; }
+check('TY AI locked on Starter (needs AI manager)', tyLocked);
+await as(C);
+let noCtx = false; try { await q(`select ai_context('gate-agency')`); } catch { noCtx = true; }
+check('non-member gets no AI context', noCtx);
+check('clients cannot read agency skills', (await q(`select count(*)::int c from ai_skills`))[0].c === 0);
+await db.exec(`reset role;`);
+
 console.log(fail ? `${fail} FAILED` : 'ALL PASSED'); process.exit(fail ? 1 : 0);
