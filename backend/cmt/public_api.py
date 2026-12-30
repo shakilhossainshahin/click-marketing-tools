@@ -10,7 +10,7 @@ from __future__ import annotations
 import os
 
 import httpx
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, EmailStr, Field
 
 from .auth import call_rpc
@@ -78,43 +78,11 @@ class Dispatch(BaseModel):
     limit: int = Field(default=10, ge=1, le=50)
 
 
-def _rest(settings: Settings, token: str, method: str, path: str, **kw):
-    return httpx.request(method, f"{settings.supabase_url}/rest/v1/{path}", timeout=20,
-                         headers={"apikey": settings.supabase_publishable_key or "", "Authorization": f"Bearer {token}",
-                                  "Content-Type": "application/json", "Prefer": "return=representation"}, **kw)
-
-
 @router.post("/api/py/calls/dispatch")
-def dispatch_calls(body: Dispatch, authorization: str | None = Header(default=None), settings: Settings = Depends(get_settings)):
-    """Send queued calls to Vapi. Needs VAPI_API_KEY + VAPI_PHONE_NUMBER_ID on the server; otherwise says so."""
+def dispatch_calls(body: Dispatch, request: Request, authorization: str | None = Header(default=None), settings: Settings = Depends(get_settings)):
+    """Send queued calls to Vapi with the agent's full voice setup (see voice.py). Says so if Vapi isn't connected."""
+    from .voice import _origin, dispatch
     token = authorization[7:] if authorization and authorization.lower().startswith("bearer ") else ""
     if not token:
         raise HTTPException(401, "not_authenticated")
-    stats = call_rpc(settings, token, "call_stats", {"p_tenant": body.tenant_id})  # also checks the caller is staff
-    vapi_key, phone_id = os.getenv("VAPI_API_KEY"), os.getenv("VAPI_PHONE_NUMBER_ID")
-    if not (vapi_key and phone_id):
-        return {"status": "not_connected", "queued": stats[0].get("queued", 0) if stats else 0,
-                "message": "Connect a voice provider (Vapi) on the server to start dialing."}
-    q = _rest(settings, token, "GET", "calls", params={"tenant_id": f"eq.{body.tenant_id}", "status": "eq.queued",
-                                                         "select": "id,phone,call_agents(name,language,greeting,instructions,goal,max_call_seconds,ai_agents(name,persona,instructions,skill_ids))",
-                                                         "limit": str(body.limit), "order": "created_at.asc"})
-    sent = 0
-    for c in q.json() if q.status_code < 400 else []:
-        a = c.get("call_agents") or {}
-        ty = a.get("ai_agents") or {}   # trained in TY AI: its persona + instructions drive the call
-        if ty:
-            a = {**a, "instructions": "\n".join(x for x in [ty.get("persona"), ty.get("instructions"), a.get("instructions")] if x)}
-        r = httpx.post("https://api.vapi.ai/call", timeout=20, headers={"Authorization": f"Bearer {vapi_key}"}, json={
-            "phoneNumberId": phone_id, "customer": {"number": c["phone"]},
-            "assistant": {"name": a.get("name", "Agent"), "firstMessage": a.get("greeting") or "Assalamu alaikum!",
-                          "maxDurationSeconds": a.get("max_call_seconds", 300),
-                          "model": {"provider": "openai", "model": "gpt-4o-mini",
-                                    "messages": [{"role": "system", "content": (a.get("instructions") or "") + "\nGoal: " + (a.get("goal") or "")}]},
-                          "transcriber": {"provider": "deepgram", "language": "bn" if a.get("language") == "bn" else "en"}},
-            "metadata": {"call_id": c["id"], "tenant_id": body.tenant_id}})
-        ok = r.status_code < 300
-        _rest(settings, token, "PATCH", f"calls?id=eq.{c['id']}", json={
-            "status": "ringing" if ok else "failed", "provider": "vapi",
-            "provider_call_id": (r.json().get("id") if ok else None), "started_at": "now()" if False else None})
-        sent += ok
-    return {"status": "dispatched", "sent": sent}
+    return dispatch(settings, token, body.tenant_id, body.limit, _origin(request))
