@@ -16,7 +16,7 @@ export default async function AdminHome() {
   const a = await getAdmin();
   if (!a.isAdmin) return <AdminGate email={a.email} />;
   const [{ data: stats }, { data: tn }, { count: openTickets }, { data: sb }, { data: leads }] = await Promise.all([
-    a.sb.rpc("platform_stats"),
+    a.usb.rpc("platform_stats"),
     a.sb.from("tenants").select("id,name,slug,status,created_at").order("created_at", { ascending: false }).limit(500),
     a.sb.from("support_tickets").select("id", { count: "exact", head: true }).in("status", ["open", "pending"]),
     a.sb.from("subscriptions").select("plan_code,status"),

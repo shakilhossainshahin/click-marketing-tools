@@ -3,7 +3,7 @@ on the server (Vercel → Settings → Environment Variables); until then endpoi
 so the UI can explain what's missing instead of failing.
 
   AI Guide        OPENAI_API_KEY (+ OPENAI_MODEL)
-  Voice calls     VAPI_API_KEY, VAPI_PHONE_NUMBER_ID            (see public_api.dispatch_calls)
+  Voice calls     ELEVENLABS_API_KEY, ELEVENLABS_PHONE_NUMBER_ID  (see voice.py)
   Online payment  SSLCZ_STORE_ID, SSLCZ_STORE_PASSWORD, SSLCZ_SANDBOX, SUPABASE_SECRET_KEY
   SMS             SMS_PROVIDER=bulksmsbd, SMS_API_KEY, SMS_SENDER_ID
   Email codes     SMTP is configured inside Supabase (Auth → SMTP); flag it with SMTP_CONFIGURED=1
@@ -21,12 +21,12 @@ from .auth import call_rpc
 from .config import Settings, get_settings
 
 router = APIRouter()
-env = os.getenv
+from .secrets import get as env  # noqa: E402  (Vercel env, then keys pasted in the admin)
 
 PROVIDERS = {
     "email_codes": {"label": "Email verification codes (SMTP)", "vars": ["SMTP_CONFIGURED"]},
     "ai_guide": {"label": "AI Guide (OpenAI)", "vars": ["OPENAI_API_KEY"]},
-    "voice": {"label": "AI voice calls (Vapi)", "vars": ["VAPI_API_KEY", "VAPI_PHONE_NUMBER_ID"]},
+    "voice": {"label": "AI voice calls (ElevenLabs + Vonage SIP)", "vars": ["ELEVENLABS_API_KEY", "ELEVENLABS_PHONE_NUMBER_ID"]},
     "online_payment": {"label": "Online payment (SSLCommerz: cards, bKash, Nagad)", "vars": ["SSLCZ_STORE_ID", "SSLCZ_STORE_PASSWORD", "SUPABASE_SECRET_KEY"]},
     "sms": {"label": "SMS notifications", "vars": ["SMS_API_KEY", "SMS_SENDER_ID"]},
     "server_writes": {"label": "Server key (webhooks, payment auto-approval)", "vars": ["SUPABASE_SECRET_KEY"]},
@@ -55,7 +55,7 @@ class ChatIn(BaseModel):
 HOWTO = {
     "email_codes": ("ইমেইল কোড: Supabase → Auth → SMTP-এ Resend/Brevo যুক্ত করুন, তারপর SMTP_CONFIGURED=1", "Email codes: add Resend/Brevo in Supabase → Auth → SMTP, then SMTP_CONFIGURED=1"),
     "ai_guide": ("এআই: Vercel-এ OPENAI_API_KEY দিন", "AI: set OPENAI_API_KEY in Vercel"),
-    "voice": ("এআই কল: vapi.ai অ্যাকাউন্ট ও নম্বর → VAPI_API_KEY, VAPI_PHONE_NUMBER_ID", "AI calls: vapi.ai account + number → VAPI_API_KEY, VAPI_PHONE_NUMBER_ID"),
+    "voice": ("এআই কল: ElevenLabs + Vonage SIP নম্বর → ELEVENLABS_API_KEY, ELEVENLABS_PHONE_NUMBER_ID", "AI calls: ElevenLabs + Vonage SIP number → ELEVENLABS_API_KEY, ELEVENLABS_PHONE_NUMBER_ID"),
     "online_payment": ("অনলাইন পেমেন্ট: SSLCommerz মার্চেন্ট → SSLCZ_STORE_ID, SSLCZ_STORE_PASSWORD + SUPABASE_SECRET_KEY", "Online payment: SSLCommerz merchant → SSLCZ_STORE_ID, SSLCZ_STORE_PASSWORD + SUPABASE_SECRET_KEY"),
     "sms": ("এসএমএস: bulksmsbd.net → SMS_API_KEY, SMS_SENDER_ID", "SMS: bulksmsbd.net → SMS_API_KEY, SMS_SENDER_ID"),
     "server_writes": ("সার্ভার কী: Supabase secret key → SUPABASE_SECRET_KEY", "Server key: Supabase secret key → SUPABASE_SECRET_KEY"),

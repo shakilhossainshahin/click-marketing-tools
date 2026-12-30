@@ -2,6 +2,8 @@
 
 Everything below is checked live in **Super admin → Setup & environment** (`/admin/system`): a readiness score, every key (set / missing, never the value), each database migration, and the URLs to paste into outside services.
 
+**Keys can be pasted right on that page** — they're stored privately (Supabase Storage, readable only with the server key) and go live within a minute, no redeploy. Only `SUPABASE_SECRET_KEY` and the `NEXT_PUBLIC_*` values must live in Vercel. Owner accounts become platform admins automatically on first visit to `/admin` (add more with `PLATFORM_ADMIN_EMAILS`).
+
 ## 1. Database (Supabase)
 1. Open the SQL editor: https://supabase.com/dashboard/project/kyonfdjhulqeshteluzk/sql/new
 2. Run every file in `supabase/migrations` in order (`…000001` → `…000012`). Each is safe to run once; 12 is also safe to re-run.
