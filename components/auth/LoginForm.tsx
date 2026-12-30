@@ -48,6 +48,8 @@ export function LoginForm({ t, slug, base, footer, redirectTo }: { t: AuthText; 
     }
     {
       if (redirectTo) { window.location.href = redirectTo; return; }
+      const { data: adm } = await sb.rpc("is_platform_admin");
+      if (adm) { window.location.href = "/admin"; return; } // the admin account belongs in the admin console, not a client portal
       if (slug) { window.location.href = `${base ?? ""}/dashboard`; return; }
       const { data } = await sb.rpc("my_workspaces");
       const list = (data ?? []) as Ws[];
