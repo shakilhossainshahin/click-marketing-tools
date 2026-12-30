@@ -1,15 +1,14 @@
 "use client";
 import { ArrowLeft, ArrowRight, Briefcase, CheckCircle2, FileText, GraduationCap, Loader2, Plane, RotateCw, ShieldCheck, Upload } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
-
 import { VERDICT, VISA_TYPES, type Verdict, type VisaConfig, type VisaDoc } from "@/lib/visa";
 type Result = { id: string; score: number; verdict: Verdict; missing: { key: string; label: string }[]; docs_total?: number; docs_ready?: number };
 const TYPE_ICON: Record<string, typeof Briefcase> = { work: Briefcase, student: GraduationCap, visit: Plane };
 const PASSPORT: [number, string, string][] = [[3, "৬ মাসের কম", "Under 6 months"], [9, "৬–১২ মাস", "6–12 months"], [24, "১ বছরের বেশি", "Over 1 year"]];
 
-function Choice({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+function Choice({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button type="button" onClick={onClick}
       className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-semibold transition ${on ? "border-[var(--brand)] bg-brand-soft text-brand shadow-[0_0_24px_-10px_var(--brand)]" : "border-[var(--line)] text-slate-600 hover:border-[var(--brand)]"}`}>
@@ -17,7 +16,7 @@ function Choice({ on, onClick, children }: { on: boolean; onClick: () => void; c
     </button>
   );
 }
-function Q({ label, children }: { label: string; children: React.ReactNode }) {
+function Q({ label, children }: { label: string; children: ReactNode }) {
   return <div><p className="mb-2 text-sm font-semibold">{label}</p>{children}</div>;
 }
 
@@ -43,7 +42,7 @@ export function VisaCheck({ slug, bn, mode, docsHref, embed = false, onDone }: {
     supabaseBrowser().rpc("visa_check_config").then(({ data }) => setCfg((data as VisaConfig | null) ?? { countries: [], types: {} }));
   }, []);
   useEffect(() => {
-    if (!embed) return;
+    if (!embed) return undefined;
     const send = () => window.parent?.postMessage({ type: "cmt-visa-height", h: document.documentElement.scrollHeight }, "*");
     const ro = new ResizeObserver(send); ro.observe(document.body); send();
     return () => ro.disconnect();
@@ -82,6 +81,12 @@ export function VisaCheck({ slug, bn, mode, docsHref, embed = false, onDone }: {
   function next() { if (step + 1 < total) setStep(step + 1); else submit(); }
   function reset() { setRes(null); setStep(0); setHave([]); setFunds(null); setOffer(null); setRefused(null); setErr(""); }
 
+  const yesNo: { label: string; val: boolean | null; set: (v: boolean) => void }[] = [
+    { label: L("ব্যাংক স্টেটমেন্ট / প্রয়োজনীয় ফান্ড প্রস্তুত?", "Bank statement / required funds ready?"), val: funds, set: (x) => setFunds(x) },
+    { label: offerLabel, val: offer, set: (x) => setOffer(x) },
+    { label: L("আগে কখনো কোনো দেশের ভিসা রিফিউজ হয়েছে?", "Have you ever been refused a visa?"), val: refused, set: (x) => setRefused(x) },
+  ];
+  const countries = cfg?.countries ?? [];
   const v = res ? VERDICT[res.verdict] : null;
   return (
     <div className="card overflow-hidden !p-0">
@@ -136,10 +141,10 @@ export function VisaCheck({ slug, bn, mode, docsHref, embed = false, onDone }: {
                 <label className="block">
                   <span className="text-sm font-semibold">{L("কোন দেশে যেতে চান?", "Which country are you going to?")}</span>
                   <input list={`visa-countries-${slug}`} className="field-input mt-2" value={country} onChange={(e) => setCountry(e.target.value)} placeholder={L("যেমন: Saudi Arabia", "e.g. Saudi Arabia")} />
-                  <datalist id={`visa-countries-${slug}`}>{(cfg?.countries ?? []).map((c) => <option key={c} value={c} />)}</datalist>
+                  <datalist id={`visa-countries-${slug}`}>{countries.map((c) => <option key={c} value={c} />)}</datalist>
                 </label>
-                {!!cfg?.countries?.length && (
-                  <div className="flex flex-wrap gap-2">{cfg.countries.slice(0, 10).map((c) => (
+                {countries.length > 0 && (
+                  <div className="flex flex-wrap gap-2">{countries.slice(0, 10).map((c) => (
                     <button type="button" key={c} onClick={() => setCountry(c)}
                       className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${country === c ? "border-[var(--brand)] bg-brand-soft text-brand" : "border-[var(--line)] text-slate-500 hover:border-[var(--brand)]"}`}>{c}</button>))}
                   </div>
@@ -155,9 +160,7 @@ export function VisaCheck({ slug, bn, mode, docsHref, embed = false, onDone }: {
                 <Q label={L("পাসপোর্টের মেয়াদ কতদিন বাকি?", "How long is your passport still valid?")}>
                   <div className="grid grid-cols-3 gap-2">{PASSPORT.map(([m, b, e]) => <Choice key={m} on={months === m} onClick={() => setMonths(m)}>{bn ? b : e}</Choice>)}</div>
                 </Q>
-                {([[L("ব্যাংক স্টেটমেন্ট / প্রয়োজনীয় ফান্ড প্রস্তুত?", "Bank statement / required funds ready?"), funds, setFunds],
-                   [offerLabel, offer, setOffer],
-                   [L("আগে কখনো কোনো দেশের ভিসা রিফিউজ হয়েছে?", "Have you ever been refused a visa?"), refused, setRefused]] as [string, boolean | null, (v: boolean) => void][]).map(([label, val, set]) => (
+                {yesNo.map(({ label, val, set }) => (
                   <Q key={label} label={label}>
                     <div className="grid grid-cols-2 gap-2">
                       <Choice on={val === true} onClick={() => set(true)}>{L("হ্যাঁ", "Yes")}</Choice>
