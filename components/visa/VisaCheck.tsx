@@ -39,7 +39,9 @@ export function VisaCheck({ slug, bn, mode, docsHref, embed = false, onDone }: {
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [res, setRes] = useState<Result | null>(null);
 
   useEffect(() => {
-    supabaseBrowser().rpc("visa_check_config").then(({ data }) => setCfg((data as VisaConfig | null) ?? { countries: [], types: {} }));
+    let alive = true;
+    (async () => { const { data } = await supabaseBrowser().rpc("visa_check_config"); if (alive) setCfg((data as unknown as VisaConfig | null) ?? { countries: [], types: {} }); })();
+    return () => { alive = false; };
   }, []);
   useEffect(() => {
     if (!embed) return undefined;
@@ -76,7 +78,7 @@ export function VisaCheck({ slug, bn, mode, docsHref, embed = false, onDone }: {
         : L("জমা দেওয়া যায়নি, আবার চেষ্টা করুন।", "Couldn't submit — please try again."));
       return;
     }
-    setRes(data as Result); onDone?.();
+    setRes(data as unknown as Result); onDone?.();
   }
   function next() { if (step + 1 < total) setStep(step + 1); else submit(); }
   function reset() { setRes(null); setStep(0); setHave([]); setFunds(null); setOffer(null); setRefused(null); setErr(""); }
