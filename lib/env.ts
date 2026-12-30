@@ -1,6 +1,9 @@
 // Every environment variable the platform uses, grouped by what it switches on. Server-only (reads process.env).
 // Values are never shown: the admin "Setup & environment" page only says set / missing.
 export type EnvVar = { name: string; required: boolean; hint: string; public?: boolean };
+// Keys that can be pasted in the admin (everything except build-time public values and the server key the store itself needs).
+const NOT_VAULTABLE = new Set(["SUPABASE_SECRET_KEY"]);
+export const vaultable = (v: EnvVar) => !v.public && !NOT_VAULTABLE.has(v.name);
 export type EnvGroup = { key: string; title: string; powers: string; where: string; vars: EnvVar[] };
 
 export const ENV_GROUPS: EnvGroup[] = [
@@ -42,11 +45,18 @@ export const ENV_GROUPS: EnvGroup[] = [
     ] },
 ];
 
-export type EnvStatus = Omit<EnvGroup, "vars"> & { ready: boolean; missing: string[]; vars: (EnvVar & { set: boolean })[] };
+export const VAULT_NAMES: string[] = ENV_GROUPS.flatMap((g) => g.vars.filter(vaultable).map((v) => v.name));
 
-export function envStatus(): EnvStatus[] {
+export type EnvStatus = Omit<EnvGroup, "vars"> & { ready: boolean; missing: string[]; vars: (EnvVar & { set: boolean; source: "vercel" | "app" | null; pasteable: boolean })[] };
+
+/** Set / missing for every key. `vault` = keys pasted in the admin (see lib/vault.ts). */
+export function envStatus(vault: Record<string, string> = {}): EnvStatus[] {
   return ENV_GROUPS.map((g) => {
-    const vars = g.vars.map((v) => ({ ...v, set: !!(process.env[v.name] ?? "").trim() }));
+    const vars = g.vars.map((v) => {
+      const inEnv = !!(process.env[v.name] ?? "").trim();
+      const inApp = vaultable(v) && !!(vault[v.name] ?? "").trim();
+      return { ...v, set: inEnv || inApp, source: inEnv ? ("vercel" as const) : inApp ? ("app" as const) : null, pasteable: vaultable(v) };
+    });
     const missing = vars.filter((v) => v.required && !v.set).map((v) => v.name);
     return { ...g, vars, missing, ready: missing.length === 0 };
   });

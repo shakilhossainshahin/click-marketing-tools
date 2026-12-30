@@ -3,8 +3,10 @@ import { headers } from "next/headers";
 import { AdminGate } from "@/components/admin/AdminGate";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { CopyField } from "@/components/admin/CopyField";
+import { SecretInput } from "@/components/admin/SecretInput";
 import { getAdmin } from "@/lib/admin";
 import { envStatus } from "@/lib/env";
+import { readVault } from "@/lib/vault";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Setup & environment · Super admin" };
@@ -24,7 +26,7 @@ export default async function SystemPage() {
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
   const origin = process.env.PUBLIC_APP_URL || `https://${host}`;
-  const groups = envStatus();
+  const groups = envStatus(await readVault());
   const probes = await Promise.all([
     a.sb.from("call_agents").select("id", { head: true, count: "exact" }),
     a.sb.from("ai_agents").select("id", { head: true, count: "exact" }),
@@ -61,7 +63,7 @@ export default async function SystemPage() {
           </div>
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-2 text-lg font-bold"><Rocket className="h-5 w-5 text-brand" />Go-live readiness</p>
-            <p className="mt-1 text-sm text-slate-500">{readyGroups} of {groups.length} connections ready · {dbOk} of {db.length} database migrations found. Add keys in Vercel → Project → Settings → Environment Variables, then redeploy.</p>
+            <p className="mt-1 text-sm text-slate-500">{readyGroups} of {groups.length} connections ready · {dbOk} of {db.length} database migrations found. Paste each key below — it&apos;s stored privately and goes live within a minute, no redeploy. Keys already set in Vercel are used as they are.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <a href="https://vercel.com/dashboard" target="_blank" rel="noreferrer" className="btn btn-ghost !py-2 text-sm"><ExternalLink className="h-4 w-4" />Vercel</a>
               <a href={SQL} target="_blank" rel="noreferrer" className="btn btn-ghost !py-2 text-sm"><Database className="h-4 w-4" />Supabase SQL editor</a>
@@ -83,9 +85,11 @@ export default async function SystemPage() {
                 </div>
                 <ul className="mt-3 space-y-1.5">
                   {g.vars.map((v) => (
-                    <li key={v.name} className="flex items-center gap-2 text-xs">
+                    <li key={v.name} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                       {v.set ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500" /> : <CircleDashed className={`h-3.5 w-3.5 shrink-0 ${v.required ? "text-amber-500" : "text-slate-400"}`} />}
                       <code className="font-mono">{v.name}</code>{!v.required && <span className="text-slate-400">optional</span>}
+                      {v.source === "app" && <span className="badge badge-ok !px-1.5 !py-0 text-[10px]">saved here</span>}
+                      {v.pasteable ? <SecretInput name={v.name} isSet={v.set} source={v.source} /> : !v.set && <span className="text-[11px] text-slate-500">add in Vercel</span>}
                     </li>
                   ))}
                 </ul>

@@ -33,7 +33,7 @@ from .auth import call_rpc
 from .config import Settings, get_settings
 
 router = APIRouter()
-env = os.getenv
+from .secrets import get as env  # noqa: E402
 EL = "https://api.elevenlabs.io"
 
 PURPOSES = {

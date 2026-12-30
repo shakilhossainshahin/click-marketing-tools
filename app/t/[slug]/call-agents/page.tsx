@@ -6,6 +6,7 @@ import { UpgradeCard } from "@/components/portal/UpgradeCard";
 import type { PayInfo } from "@/components/portal/Checkout";
 import { VoiceStudio, type VoiceAgent, type VoiceLine } from "@/components/voice/VoiceStudio";
 import { requirePortal } from "@/lib/portal";
+import { readVault } from "@/lib/vault";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,9 @@ export default async function CallAgents({ params }: { params: Promise<{ slug: s
   })) as unknown as VoiceAgent[];
   const t = tel as Record<string, unknown> | null;
   const line: VoiceLine = t ? { status: String(t.status ?? "not_connected"), from_number: (t.from_number as string) ?? null, inbound_agent_id: (t.inbound_agent_id as string) ?? null, widget_agent_id: (t.widget_agent_id as string) ?? null, widget_enabled: !!t.widget_enabled } : null;
-  const status = { calls: !!(process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_PHONE_NUMBER_ID), widget: !!process.env.ELEVENLABS_API_KEY, webhook: !!process.env.SUPABASE_SECRET_KEY };
+  const vault = await readVault();
+  const has = (n: string) => !!(process.env[n] || vault[n]);
+  const status = { calls: has("ELEVENLABS_API_KEY") && has("ELEVENLABS_PHONE_NUMBER_ID"), widget: has("ELEVENLABS_API_KEY"), webhook: !!process.env.SUPABASE_SECRET_KEY };
   return shell(
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3 animate-fade-up">
