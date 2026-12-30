@@ -87,8 +87,9 @@ export async function PortalShell({ tenant, base, role, userName, locale, active
           {tabs.map((n) => {
             const on = n.key === active || (n.key === "more" && moreActive);
             return (
-              <Link key={n.key} href={navHref(base, n.key)} className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${on ? "text-brand" : "text-slate-500"}`}>
-                <n.icon className={`h-5 w-5 ${on ? "drop-shadow-[0_0_8px_var(--brand)]" : ""}`} />{n.label}
+              <Link key={n.key} href={navHref(base, n.key)} className={`relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${on ? "text-brand" : "text-slate-500"}`}>
+                {n.locked && <Lock className="absolute right-[calc(50%-18px)] top-1.5 h-3 w-3 text-brand" />}
+                <n.icon className={`h-5 w-5 ${on ? "drop-shadow-[0_0_8px_var(--brand)]" : ""} ${n.locked ? "opacity-60" : ""}`} />{n.label}
               </Link>
             );
           })}
