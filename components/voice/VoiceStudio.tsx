@@ -22,11 +22,12 @@ const PURPOSES: [string, string, string, string][] = [
   ["file_update", "ফাইল আপডেট", "File update", "Tells clients where their file stands"],
   ["visa_info", "ভিসা তথ্য", "Visa info", "Explains documents per country"],
 ];
+// ElevenLabs premade voices (multilingual). Agencies can paste any voice id from the ElevenLabs Voice Library, e.g. a Bangla voice.
 const VOICES: [string, string][] = [
-  ["female-bn-1", "Nabanita — Bangla (BD), female"], ["male-bn-1", "Pradeep — Bangla (BD), male"],
-  ["female-bn-in", "Tanishaa — Bangla (IN), female"], ["male-bn-in", "Bashkar — Bangla (IN), male"],
-  ["female-en-1", "Jenny — English, female"], ["male-en-1", "Guy — English, male"], ["female-en-in", "Neerja — English (IN), female"],
+  ["EXAVITQu4vr4xnSDxMaL", "Sarah — warm, female"], ["cgSgspJ2msm6clMCkdW9", "Jessica — friendly, female"], ["XrExE9yKIg1WjnnlVkGX", "Matilda — calm, female"],
+  ["JBFqnCBsd6RMkjVDRZzb", "George — warm, male"], ["nPczCjzI2devNBz1zQrb", "Brian — deep, male"], ["TX3LPaxmHKxFdv7VOQHJ", "Liam — energetic, male"],
 ];
+const isPreset = (id: string) => VOICES.some(([k]) => k === id);
 const PRESET: Record<string, Partial<VoiceAgent>> = {
   receptionist: { greeting: "আসসালামু আলাইকুম! {agency}-এ কল করার জন্য ধন্যবাদ। আমি আপনাকে কীভাবে সাহায্য করতে পারি?", goal: "Answer questions and collect name, phone, destination and visa type.", end_message: "ধন্যবাদ! আমাদের একজন কনসালট্যান্ট শীঘ্রই আপনাকে কল করবেন।" },
   lead_followup: { greeting: "আসসালামু আলাইকুম! আমি {agency} থেকে বলছি। আপনি বিদেশ যাওয়ার ব্যাপারে আমাদের সাথে যোগাযোগ করেছিলেন — দুই মিনিট কথা বলা যাবে?", goal: "Qualify the enquiry (country, visa type, budget, timeline) and book an office visit.", end_message: "ধন্যবাদ, আপনার সময়ের জন্য। দেখা হবে!" },
@@ -35,7 +36,7 @@ const PRESET: Record<string, Partial<VoiceAgent>> = {
   visa_info: { greeting: "আসসালামু আলাইকুম! কোন দেশের ভিসা নিয়ে জানতে চান?", goal: "Explain the document checklist and invite the caller to a free document check.", use_visa_check: true },
 };
 const blank = (agency: string): VoiceAgent => ({
-  name: "Ayesha", purpose: "receptionist", language: "bn", voice: "female-bn-1", greeting: (PRESET.receptionist.greeting ?? "").replace("{agency}", agency),
+  name: "Ayesha", purpose: "receptionist", language: "bn", voice: "EXAVITQu4vr4xnSDxMaL", greeting: (PRESET.receptionist.greeting ?? "").replace("{agency}", agency),
   instructions: "", goal: PRESET.receptionist.goal ?? "", knowledge: "", end_message: PRESET.receptionist.end_message ?? "", transfer_number: null,
   max_call_seconds: 300, capture_lead: true, use_visa_check: true, temperature: 0.4, is_active: true, ai_agent_id: null,
 });
@@ -80,7 +81,11 @@ export function VoiceStudio({ tenantId, agency, agents: initial, line, tyAgents,
     const saved = res.data as VoiceAgent;
     setDraft(saved);
     setList((l) => { const n = [...l]; if (sel >= 0) n[sel] = saved; else { n.unshift(saved); setSel(0); } return n; });
-    flash(true, L("সেভ হয়েছে", "Saved")); router.refresh();
+    const s = await apiPost<{ status: string; detail?: string; warning?: string }>("/voice/sync", { agent_id: saved.id }, await token());
+    if (s.data?.status === "synced") flash(!s.data.warning, s.data.warning ?? L("সেভ হয়েছে — ElevenLabs-এ এজেন্ট আপডেট হয়েছে", "Saved — agent updated on ElevenLabs"));
+    else if (s.data?.status === "not_connected") flash(true, L("সেভ হয়েছে। ElevenLabs যুক্ত হলে এজেন্ট লাইভ হবে।", "Saved. The agent goes live once ElevenLabs is connected."));
+    else flash(false, L("সেভ হয়েছে, কিন্তু ElevenLabs গ্রহণ করেনি: ", "Saved, but ElevenLabs rejected it: ") + (s.data?.detail ?? ""));
+    router.refresh();
   };
   const remove = async () => {
     if (!draft.id || !confirm(L("এই এজেন্ট মুছবেন?", "Delete this agent?"))) return;
@@ -90,8 +95,8 @@ export function VoiceStudio({ tenantId, agency, agents: initial, line, tyAgents,
   };
   const runPreview = async () => {
     if (!draft.id) { flash(false, L("আগে সেভ করুন", "Save first")); return; }
-    setBusy("preview"); const r = await apiPost<{ model?: { messages?: { content: string }[] } }>("/voice/preview", { agent_id: draft.id }, await token()); setBusy("");
-    setPreview(r.ok ? r.data.model?.messages?.[0]?.content ?? "" : L("প্রিভিউ পাওয়া যায়নি", "Couldn't load preview"));
+    setBusy("preview"); const r = await apiPost<{ prompt?: string }>("/voice/preview", { agent_id: draft.id }, await token()); setBusy("");
+    setPreview(r.ok ? r.data.prompt ?? "" : L("প্রিভিউ পাওয়া যায়নি", "Couldn't load preview"));
   };
   const testCall = async () => {
     if (!draft.id) { flash(false, L("আগে সেভ করুন", "Save first")); return; }
@@ -104,7 +109,10 @@ export function VoiceStudio({ tenantId, agency, agents: initial, line, tyAgents,
     setBusy("line");
     const { error } = await supabaseBrowser().from("telephony_settings").upsert({ tenant_id: tenantId, inbound_agent_id: inbound || null, widget_agent_id: widgetAgent || null, widget_enabled: widgetOn && !!widgetAgent }, { onConflict: "tenant_id" });
     setBusy("");
-    if (error) flash(false, error.message.includes("column") ? L("মাইগ্রেশন ১২ চালানো দরকার", "Migration 12 needs to run") : error.message); else { flash(true, L("সেভ হয়েছে", "Saved")); router.refresh(); }
+    if (error) { flash(false, error.message.includes("column") ? L("মাইগ্রেশন ১২ চালানো দরকার", "Migration 12 needs to run") : error.message); return; }
+    const a = await apiPost<{ status: string; detail?: string }>("/voice/assign", { tenant_id: tenantId }, await token());
+    flash(a.data?.status !== "error", a.data?.status === "assigned" ? L("সেভ হয়েছে — নম্বরে এজেন্ট যুক্ত হয়েছে", "Saved — the agent now answers your number") : a.data?.status === "error" ? L("সেভ হয়েছে, কিন্তু নম্বরে এজেন্ট বসানো যায়নি", "Saved, but the number couldn't be assigned") : L("সেভ হয়েছে", "Saved"));
+    router.refresh();
   };
 
   const tabs: [typeof tab, string, typeof Bot][] = [["basics", L("পরিচয়", "Identity"), Bot], ["script", L("স্ক্রিপ্ট", "Script"), Mic], ["brain", L("জ্ঞান ও কাজ", "Knowledge & actions"), Sparkles], ["test", L("টেস্ট", "Test"), PhoneCall]];
@@ -164,7 +172,8 @@ export function VoiceStudio({ tenantId, agency, agents: initial, line, tyAgents,
               <label><span className={lbl}>{L("এজেন্টের নাম", "Agent name")}</span><input className={field} value={draft.name} onChange={(e) => set("name", e.target.value)} /></label>
               <label><span className={lbl}>{L("কাজ", "Role")}</span><select className={field} value={draft.purpose} onChange={(e) => set("purpose", e.target.value)}>{PURPOSES.map(([k, b, e]) => <option key={k} value={k}>{bn ? b : e}</option>)}</select></label>
               <label><span className={lbl}>{L("ভাষা", "Language")}</span><select className={field} value={draft.language} onChange={(e) => set("language", e.target.value)}><option value="bn">বাংলা</option><option value="mixed">Banglish (বাংলা + English)</option><option value="en">English</option></select></label>
-              <label><span className={lbl}>{L("কণ্ঠ", "Voice")}</span><select className={field} value={draft.voice} onChange={(e) => set("voice", e.target.value)}>{VOICES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+              <label><span className={lbl}>{L("কণ্ঠ (ElevenLabs)", "Voice (ElevenLabs)")}</span><select className={field} value={isPreset(draft.voice) ? draft.voice : "custom"} onChange={(e) => set("voice", e.target.value === "custom" ? "" : e.target.value)}>{VOICES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}<option value="custom">{L("নিজের ভয়েস আইডি…", "Custom voice ID…")}</option></select>
+                {!isPreset(draft.voice) && <input className={`${field} mt-2 font-mono text-xs`} placeholder={L("ElevenLabs Voice Library থেকে বাংলা ভয়েস আইডি", "Bangla voice ID from the ElevenLabs Voice Library")} value={draft.voice} onChange={(e) => set("voice", e.target.value.trim())} />}</label>
               <label><span className={lbl}>{L("সর্বোচ্চ কল সময়", "Max call length")}</span><select className={field} value={draft.max_call_seconds} onChange={(e) => set("max_call_seconds", Number(e.target.value))}>{[120, 180, 300, 600, 900].map((s) => <option key={s} value={s}>{s / 60} min</option>)}</select></label>
               <label><span className={lbl}>{L("স্টাইল", "Style")}</span><select className={field} value={String(draft.temperature)} onChange={(e) => set("temperature", Number(e.target.value))}><option value="0.2">{L("নির্ভুল", "Precise")}</option><option value="0.4">{L("ভারসাম্য", "Balanced")}</option><option value="0.7">{L("প্রাণবন্ত", "Lively")}</option></select></label>
               <label className="flex items-center gap-3 sm:col-span-2"><input type="checkbox" checked={draft.is_active} onChange={(e) => set("is_active", e.target.checked)} className="h-4 w-4 accent-[var(--brand)]" /><span className="text-sm">{L("এজেন্ট চালু", "Agent is active")}</span></label>
@@ -213,7 +222,7 @@ export function VoiceStudio({ tenantId, agency, agents: initial, line, tyAgents,
               <p className="flex items-center gap-2 text-sm font-semibold"><Globe className="h-4 w-4 text-brand" />{L("ওয়েবসাইট ভয়েস বাটন", "Website voice button")}
                 <label className="ml-auto flex items-center gap-2 text-xs"><input type="checkbox" checked={widgetOn} onChange={(e) => setWidgetOn(e.target.checked)} className="h-4 w-4 accent-[var(--brand)]" />{widgetOn ? L("চালু", "On") : L("বন্ধ", "Off")}</label></p>
               <select className={`${field} mt-3`} value={widgetAgent} onChange={(e) => setWidgetAgent(e.target.value)}><option value="">{L("এজেন্ট বাছুন", "Choose agent")}</option>{list.filter((a) => a.id).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
-              {!status.widget && <p className="mt-2 text-xs text-slate-500">{L("প্ল্যাটফর্মে Vapi পাবলিক কী যুক্ত হলে বাটন দেখা যাবে।", "The button appears once the platform adds the Vapi public key.")}</p>}
+              {!status.widget && <p className="mt-2 text-xs text-slate-500">{L("প্ল্যাটফর্মে ElevenLabs যুক্ত হলে বাটন দেখা যাবে।", "The button appears once the platform connects ElevenLabs.")}</p>}
             </div>
           </div>
           <button type="button" onClick={saveLine} disabled={!!busy} className="btn btn-primary mt-4 !py-2 text-sm">{busy === "line" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}{L("সেভ", "Save")}</button>

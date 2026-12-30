@@ -2,7 +2,7 @@
 
 - POST /api/py/public/leads       — any website/app/form tool, authenticated by the agency's API key
 - POST /api/py/public/site-leads  — the agency's own published website on Click Marketing Tools
-- POST /api/py/calls/dispatch     — staff: send queued calls to the voice provider (Vapi) if one is connected
+- POST /api/py/calls/dispatch     — staff: send queued calls out through ElevenLabs + the agency's SIP number
 Everything is written through database functions, so the same validation, rate limits and RLS apply.
 """
 from __future__ import annotations
@@ -80,7 +80,7 @@ class Dispatch(BaseModel):
 
 @router.post("/api/py/calls/dispatch")
 def dispatch_calls(body: Dispatch, request: Request, authorization: str | None = Header(default=None), settings: Settings = Depends(get_settings)):
-    """Send queued calls to Vapi with the agent's full voice setup (see voice.py). Says so if Vapi isn't connected."""
+    """Send queued calls out with the agent's full voice setup (see voice.py). Says so if ElevenLabs isn't connected."""
     from .voice import _origin, dispatch
     token = authorization[7:] if authorization and authorization.lower().startswith("bearer ") else ""
     if not token:

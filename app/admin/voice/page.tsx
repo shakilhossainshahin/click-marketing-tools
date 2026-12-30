@@ -9,7 +9,7 @@ import { envStatus } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Voice AI · Super admin" };
-type Tel = { tenant_id: string; provider: string | null; from_number: string | null; status: string; vapi_phone_number_id?: string | null; widget_enabled?: boolean };
+type Tel = { tenant_id: string; provider: string | null; from_number: string | null; status: string; phone_number_id?: string | null; widget_enabled?: boolean };
 type Call = { tenant_id: string; duration_sec: number | null; status: string; direction: string; outcome: string | null };
 type Recent = { id: string; phone: string; status: string; direction: string; duration_sec: number | null; created_at: string; summary: string | null; tenants: { name: string; slug: string } | null; call_agents: { name: string } | null };
 
@@ -53,7 +53,7 @@ export default async function VoiceAdmin({ searchParams }: { searchParams: Promi
     <AdminShell active="voice" email={a.email} title="Voice AI" sub="AI phone agents across every agency — usage, numbers and calls.">
       {!voiceEnv.ready && (
         <div className="card neon-ring mb-6 flex flex-wrap items-center justify-between gap-3 p-5">
-          <p className="text-sm"><b>Vapi isn&apos;t connected yet.</b> <span className="text-slate-500">Agencies can build and preview agents; calls start once {voiceEnv.missing.join(", ")} {voiceEnv.missing.length > 1 ? "are" : "is"} set in Vercel.</span></p>
+          <p className="text-sm"><b>ElevenLabs isn&apos;t connected yet.</b> <span className="text-slate-500">Agencies can build and preview agents; calls start once {voiceEnv.missing.join(", ")} {voiceEnv.missing.length > 1 ? "are" : "is"} set in Vercel.</span></p>
           <Link href="/admin/system" className="btn btn-primary !py-2 text-sm"><Sparkles className="h-4 w-4" />Open setup</Link>
         </div>
       )}
@@ -68,7 +68,7 @@ export default async function VoiceAdmin({ searchParams }: { searchParams: Promi
 
       <section className="card mt-6 overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 p-5">
-          <div><h2 className="font-bold">Agencies & phone lines</h2><p className="text-sm text-slate-500">Connect a Vapi number to an agency; inbound calls are answered by the agent the agency picks.</p></div>
+          <div><h2 className="font-bold">Agencies & phone lines</h2><p className="text-sm text-slate-500">Give an agency its own Vonage number (imported into ElevenLabs over SIP); incoming calls are answered by the agent the agency picks.</p></div>
           <form><input name="q" defaultValue={q} placeholder="Filter agencies…" className="field-input !w-56 !py-2 text-sm" /></form>
         </div>
         <div className="overflow-x-auto">
@@ -84,7 +84,7 @@ export default async function VoiceAdmin({ searchParams }: { searchParams: Promi
                     <td>{u?.calls ?? 0} <span className="text-slate-500">/ {Math.round((u?.sec ?? 0) / 60)}m</span></td>
                     <td>{u?.leads ?? 0}</td>
                     <td><span className={`badge ${l?.widget_enabled ? "badge-ok" : "badge-muted"}`}>{l?.widget_enabled ? "On" : "Off"}</span></td>
-                    <td><VoiceLineEditor tenantId={t.id} line={l ? { from_number: l.from_number, vapi_phone_number_id: l.vapi_phone_number_id ?? null, status: l.status } : null} /></td>
+                    <td><VoiceLineEditor tenantId={t.id} line={l ? { from_number: l.from_number, phone_number_id: l.phone_number_id ?? null, status: l.status } : null} /></td>
                   </tr>
                 );
               })}
