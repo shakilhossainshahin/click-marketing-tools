@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { PayInfoForm } from "@/components/admin/AdminEditors";
+import { AdminPasswordForm } from "@/components/admin/AdminPasswordForm";
 import { AdminGate } from "@/components/admin/AdminGate";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { fmtDate, getAdmin } from "@/lib/admin";
@@ -26,7 +27,7 @@ export default async function Settings() {
     <AdminShell active="settings" email={a.email} title="Settings" sub={`${admins ?? 0} platform admin${admins === 1 ? "" : "s"} · ${on} of ${entries.length} connections live · last checked ${fmtDate(new Date().toISOString())}`}>
       <section className="card p-5">
         <h2 className="font-bold">Connections</h2>
-        <p className="mt-1 text-sm text-slate-500">Each switches on once its keys are added in Vercel → Settings → Environment Variables (see docs/ENVIRONMENT.md).</p>
+        <p className="mt-1 text-sm text-slate-500">Each switches on once its keys are pasted in Setup &amp; environment (or set in Vercel).</p>
         <ul className="stagger mt-4 grid gap-3 sm:grid-cols-2">
           {entries.map(([k, c]) => (
             <li key={k} className="flex items-start justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--tint)] p-4 text-sm">
@@ -42,6 +43,7 @@ export default async function Settings() {
         <p className="mb-4 mt-1 text-sm text-slate-500">Shown in the checkout when an agency pays manually (bKash, Nagad or bank).</p>
         <PayInfoForm initial={((pay as { value?: unknown } | null)?.value ?? {}) as { bkash?: string; nagad?: string; bank?: string; note_bn?: string; note_en?: string }} />
       </section>
+      <div className="mt-6"><AdminPasswordForm email={a.email} /></div>
     </AdminShell>
   );
 }
