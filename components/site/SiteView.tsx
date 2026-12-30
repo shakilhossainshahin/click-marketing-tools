@@ -1,4 +1,4 @@
-import { ArrowRight, Link2 as Facebook, Mail, MapPin, MessageCircle, Phone, Quote } from "lucide-react";
+import { ArrowRight, Link2 as Facebook, Mail, MapPin, MessageCircle, Phone, Quote, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { Marquee } from "@/components/fx/Marquee";
 import { Icon } from "@/components/Icon";
@@ -16,14 +16,14 @@ export type Site = {
 };
 
 /** The agency's own public website, generated from what they fill in on the dashboard. */
-export type SitePage = "home" | "services" | "about" | "contact";
-export function SiteView({ site, base, preview = false, page = "home" }: { site: Site; base: string; preview?: boolean; page?: SitePage }) {
+export type SitePage = "home" | "services" | "about" | "contact" | "visa-check";
+export function SiteView({ site, base, preview = false, page = "home", children }: { site: Site; base: string; preview?: boolean; page?: SitePage; children?: React.ReactNode }) {
   const bn = site.tenant.locale_default !== "en"; const L = (b: string, e: string) => (bn ? b || e : e || b);
   const sec = (k: string) => site.sections?.[k] !== false;
   const on = (k: string) => sec(k) && (page === "home" ? k !== "about" : page === "services" ? ["services", "countries"].includes(k) : page === "about" ? ["about", "stats", "testimonials"].includes(k) : false);
   const showForm = page === "contact" || page === "home";
-  const pageTitle: Record<SitePage, [string, string]> = { home: ["", ""], services: ["আমাদের সার্ভিস", "Our services"], about: ["আমাদের কথা", "About us"], contact: ["যোগাযোগ করুন", "Get in touch"] };
-  const nav: [SitePage, string, string][] = [["home", "হোম", "Home"], ["services", "সার্ভিস", "Services"], ["about", "আমাদের কথা", "About"], ["contact", "যোগাযোগ", "Contact"]];
+  const pageTitle: Record<SitePage, [string, string]> = { home: ["", ""], services: ["আমাদের সার্ভিস", "Our services"], about: ["আমাদের কথা", "About us"], contact: ["যোগাযোগ করুন", "Get in touch"], "visa-check": ["ফ্রি ভিসা চেক", "Free visa check"] };
+  const nav: [SitePage, string, string][] = [["home", "হোম", "Home"], ["services", "সার্ভিস", "Services"], ["about", "আমাদের কথা", "About"], ["visa-check", "ভিসা চেক", "Visa check"], ["contact", "যোগাযোগ", "Contact"]];
   const href = (pg: SitePage) => `${base}${pg === "home" ? "" : "/" + pg}` || "/";
   const initials = site.tenant.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   const wa = site.whatsapp ? `https://wa.me/${site.whatsapp.replace(/\D/g, "")}` : null;
@@ -50,6 +50,7 @@ export function SiteView({ site, base, preview = false, page = "home" }: { site:
           <p className="section-sub mx-auto max-w-2xl animate-fade-up [animation-delay:300ms]">{page === "home" ? L(site.tagline_bn, site.tagline_en) : site.tenant.name}</p>
           {page === "home" && <div className="mt-9 flex flex-wrap justify-center gap-3 animate-fade-up [animation-delay:450ms]">
             <a href={href("contact")} className="btn-primary !px-7 !py-3.5 text-base">{bn ? "ফ্রি পরামর্শ" : "Free consultation"}<ArrowRight className="h-4 w-4" /></a>
+            <a href={href("visa-check")} className="btn-ghost !px-7 !py-3.5 text-base"><ShieldCheck className="h-4 w-4" />{bn ? "ফ্রি ভিসা চেক" : "Free visa check"}</a>
             {wa && <a href={wa} className="btn-ghost !px-7 !py-3.5 text-base"><MessageCircle className="h-4 w-4" />WhatsApp</a>}
           </div>}
         </div>
@@ -80,6 +81,7 @@ export function SiteView({ site, base, preview = false, page = "home" }: { site:
           {site.testimonials.map((t, i) => <div key={i} className="card reveal p-6"><Quote className="h-6 w-6 text-brand" /><p className="mt-3 text-slate-700">{t.text}</p><p className="mt-4 text-sm font-bold">{t.name}</p></div>)}
         </div></section>
       )}
+      {children}
       {showForm && <section id="contact" className="section !pt-0"><div className="container-x grid gap-8 lg:grid-cols-[1fr_1.5fr]">
         <div>
           <h2 className="section-title">{bn ? "যোগাযোগ করুন" : "Get in touch"}</h2>

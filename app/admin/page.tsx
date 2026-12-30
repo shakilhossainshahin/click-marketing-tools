@@ -1,5 +1,7 @@
 import { ShieldCheck } from "lucide-react";
 import { AdminActions } from "@/components/admin/AdminActions";
+import type { VisaConfig } from "@/lib/visa";
+import { VisaChecklistEditor } from "@/components/visa/VisaChecklistEditor";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { Logo } from "@/components/Logo";
@@ -23,12 +25,14 @@ export default async function Admin() {
   if (!isAdmin) return (
     <main className="flex min-h-dvh items-center justify-center p-6"><div className="card max-w-md p-10 text-center"><Logo /><h1 className="mt-6 text-xl font-bold">No admin access</h1>
       <p className="mt-2 text-slate-500">{user.email} isn&apos;t a platform admin.</p><div className="mt-6"><SignOutButton label="Sign out" to="/admin" /></div></div></main>);
-  const [{ data: stats }, { data: pays }, { data: svcs }, { data: leads }, { data: tenants }] = await Promise.all([
+  const [{ data: stats }, { data: pays }, { data: svcs }, { data: leads }, { data: tenants }, { data: visaCfg }, { data: checks }] = await Promise.all([
     sb.rpc("platform_stats"),
     sb.from("payments").select("id,amount,provider_txn_id,created_at,tenants(name,slug),orders(items)").eq("status", "pending").order("created_at"),
     sb.from("service_activations").select("id,service_code,notes,created_at,tenants(name,slug)").eq("status", "pending_review").order("created_at"),
     sb.from("leads").select("id,name,agency,phone,email,message,created_at").order("created_at", { ascending: false }).limit(10),
     sb.from("tenants").select("id,name,slug,status,created_at").order("created_at", { ascending: false }).limit(20),
+    sb.rpc("visa_check_config"),
+    sb.from("visa_assessments").select("id,full_name,destination_country,visa_type,score,source,created_at,tenants(name)").order("created_at", { ascending: false }).limit(12),
   ]);
   const s = (stats ?? {}) as Record<string, number>;
   const h = await headers(); const host = h.get("x-forwarded-host") ?? h.get("host") ?? ""; const local = /localhost|127\.0\.0\.1/.test(host);
@@ -46,6 +50,15 @@ export default async function Admin() {
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">{Object.entries(conn).map(([k, c]) => (
           <li key={k} className="flex items-start justify-between gap-3 rounded-2xl border border-[var(--line)] p-3 text-sm"><span><b>{c.label}</b>{!c.connected && <span className="block font-mono text-xs text-slate-500">{c.needs.join(", ")}</span>}</span>
             <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${c.connected ? "bg-emerald-400/15 text-emerald-300" : "bg-brand-soft text-brand"}`}>{c.connected ? "Connected" : "Not connected"}</span></li>))}</ul>
+      </section>
+      <section className="card p-5">
+        <h2 className="font-bold">Visa check &amp; document assessment</h2>
+        <p className="mt-1 text-sm text-slate-500">One checklist for every agency&apos;s client portal, website and embeds. Agencies review the submissions in their own portal.</p>
+        {checks?.length ? <ul className="mt-3 divide-y divide-[var(--line-soft)]">{checks.map((c) => (
+          <li key={c.id} className="flex items-center justify-between gap-3 py-2.5 text-sm"><span><b>{c.full_name}</b> <span className="text-slate-500">· {(c.tenants as unknown as { name: string } | null)?.name} · {c.destination_country} / {c.visa_type} · {c.source}</span></span>
+            <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-1 text-xs font-bold text-brand">{c.score}/100</span></li>))}</ul>
+          : <p className="mt-3 text-sm text-slate-500">No visa checks yet.</p>}
+        <div className="mt-5 border-t border-[var(--line)] pt-5"><VisaChecklistEditor initial={(visaCfg ?? null) as VisaConfig | null} /></div>
       </section>
       <section className="card p-5">
         <h2 className="font-bold">Payments to verify · {pays?.length ?? 0}</h2>

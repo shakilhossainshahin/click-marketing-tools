@@ -14,6 +14,8 @@ const ROOT = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "clickmarketingtools.com";
 export function middleware(req: NextRequest) {
   const url = req.nextUrl.clone();
   const { pathname, searchParams } = url;
+  // Embeddable widgets (visa check iframe) work on every host, untouched by locale or tenant routing.
+  if (pathname.startsWith("/embed/")) return NextResponse.next();
   const host = req.headers.get("host") ?? "";
   let { surface, slug } = resolveHost(host, ROOT);
 
