@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Clock, Lock, ShieldCheck } from "lucide-react";
 import { Checkout, type PayInfo } from "@/components/portal/Checkout";
 import { Icon } from "@/components/Icon";
 import { PortalShell } from "@/components/portal/PortalShell";
@@ -24,8 +24,8 @@ export default async function Marketplace({ params }: { params: Promise<{ slug: 
   ]);
   const groups = [["module", bn ? "মডিউল" : "Modules"], ["addon", bn ? "অ্যাড-অন" : "Add-ons"], ["expert_service", bn ? "এক্সপার্ট সার্ভিস" : "Expert services"]] as const;
   const state = (code: string, plans: string[]) => ent?.services.includes(code) ? (plans.includes(ent.plan) ? "included" : "active") : ent?.pending.includes(code) ? "pending" : "off";
-  const badge: Record<string, [string, string, string]> = { included: ["প্ল্যানে আছে", "In your plan", "bg-emerald-400/15 text-emerald-300"], active: ["চালু", "Active", "bg-emerald-400/15 text-emerald-300"],
-    pending: ["অপেক্ষমাণ", "Pending", "bg-brand-soft text-brand"], off: ["চালু নেই", "Not active", "bg-[var(--tint)] text-slate-600"] };
+  const badge: Record<string, [string, string, string]> = { included: ["প্ল্যানে আছে", "In your plan", "badge-ok"], active: ["চালু", "Active", "badge-ok"],
+    pending: ["অপেক্ষমাণ", "Pending", "badge-warn"], off: ["লক করা", "Locked", "badge-lock"] };
   return (
     <PortalShell tenant={ctx.tenant} base={ctx.base} role={ctx.role} userName={ctx.userName} locale={ctx.locale} active="marketplace">
       <div className="mx-auto max-w-7xl space-y-10">
@@ -34,14 +34,14 @@ export default async function Marketplace({ params }: { params: Promise<{ slug: 
         {groups.map(([cat, title]) => (
           <section key={cat}>
             <h2 className="flex items-center gap-2 text-lg font-bold">{cat === "expert_service" && <ShieldCheck className="h-5 w-5 text-brand" />}{title}</h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="stagger mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {(services ?? []).filter((s) => s.category === cat).map((s) => { const st = state(s.code, s.included_in_plans); const b = badge[st]; return (
-                <div key={s.code} className="card card-hover flex flex-col p-5">
+                <div key={s.code} className={st === "off" ? "tile tile-locked !p-5" : "tile !p-5"}>
                   <div className="flex items-start justify-between gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-soft text-brand shadow-[0_0_20px_-6px_var(--brand)]"><Icon name={s.icon} className="h-5 w-5" /></span>
-                    <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${b[2]}`}>{st === "pending" ? <Clock className="h-3 w-3" /> : st !== "off" ? <CheckCircle2 className="h-3 w-3" /> : null}{bn ? b[0] : b[1]}</span>
+                    <span className="tile-icon"><Icon name={s.icon} className="h-5 w-5" /></span>
+                    <span className={`badge ${b[2]}`}>{st === "pending" ? <Clock className="h-3 w-3" /> : st !== "off" ? <CheckCircle2 className="h-3 w-3" /> : <Lock className="h-3 w-3" />}{bn ? b[0] : b[1]}</span>
                   </div>
-                  <h3 className="mt-4 font-bold">{bn ? s.name_bn : s.name_en}</h3>
+                  <h3 className="mt-1 font-bold">{bn ? s.name_bn : s.name_en}</h3>
                   <p className="mt-1 flex-1 text-sm text-slate-500">{bn ? s.description_bn : s.description_en}</p>
                   <p className="mt-4 font-extrabold">{formatMoney(s.monthly_price, "BDT", loc)}<span className="text-xs font-normal text-slate-500">{bn ? "/মাস" : "/mo"}</span></p>
                   {owner && st === "off" && <div className="mt-4">{cat === "expert_service"
