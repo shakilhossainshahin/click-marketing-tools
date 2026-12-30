@@ -29,14 +29,15 @@ export default async function SystemPage() {
     a.sb.from("call_agents").select("id", { head: true, count: "exact" }),
     a.sb.from("ai_agents").select("id", { head: true, count: "exact" }),
     a.sb.from("visa_assessments").select("id", { head: true, count: "exact" }),
-    a.sb.from("call_agents").select("purpose", { head: true, count: "exact" }),
+    a.sb.from("call_agents").select("el_agent_id", { head: true, count: "exact" }),
   ]);
   const db = MIGRATIONS.map((m, i) => ({ ...m, ok: !probes[i]?.error }));
   const readyGroups = groups.filter((g) => g.ready).length;
   const dbOk = db.filter((d) => d.ok).length;
   const score = Math.round(((readyGroups + dbOk) / (groups.length + db.length)) * 100);
   const hooks: [string, string, string][] = [
-    ["Vapi → Server URL (Org settings)", `${origin}/api/py/voice/webhook`, "Paste in dashboard.vapi.ai → Organization → Server URL; put VAPI_WEBHOOK_SECRET in Server URL secret."],
+    ["ElevenLabs post-call webhook", `${origin}/api/py/voice/webhook`, "ElevenLabs → Agents → Settings → Webhooks: add this URL with HMAC, turn on transcription + call-initiation-failure, copy the secret into ELEVENLABS_WEBHOOK_SECRET."],
+    ["Vonage SIP → ElevenLabs", "sip:sip.rtc.elevenlabs.io:5060;transport=tcp", "Vonage SIP trunk inbound destination. Then in ElevenLabs → Phone numbers → Import from SIP trunk, enter the Vonage number + SIP domain/credentials and copy its phone number id."],
     ["SSLCommerz IPN URL", `${origin}/api/py/payments/sslcommerz/ipn`, "Paste in the SSLCommerz merchant panel → IPN settings."],
     ["Supabase Auth redirect", `${origin}/auth/callback`, "Add in Supabase → Auth → URL configuration → Redirect URLs (also https://*.<your-domain>/auth/callback)."],
     ["Lead API for any website", `${origin}/api/py/public/leads`, "POST with header X-API-Key (agencies create keys in Integrations)."],
@@ -46,7 +47,7 @@ export default async function SystemPage() {
     ["Add the Supabase secret key in Vercel", !!groups.find((g) => g.key === "core")?.ready],
     ["Connect SMTP (Resend/Brevo) in Supabase and set SMTP_CONFIGURED=1", !!groups.find((g) => g.key === "email")?.ready],
     ["Add OpenAI key for TY AI", !!groups.find((g) => g.key === "ai")?.ready],
-    ["Add Vapi keys and paste the Vapi Server URL", !!groups.find((g) => g.key === "voice")?.ready],
+    ["Import the Vonage SIP number into ElevenLabs, add ElevenLabs keys, add the post-call webhook", !!groups.find((g) => g.key === "voice")?.ready],
     ["Add SSLCommerz store and paste the IPN URL", !!groups.find((g) => g.key === "payments")?.ready],
     ["Add BulkSMSBD key and sender id", !!groups.find((g) => g.key === "sms")?.ready],
     ["Point the domain + wildcard (*.domain) to Vercel", host.endsWith(process.env.NEXT_PUBLIC_ROOT_DOMAIN || "clickmarketingtools.com")],
@@ -64,7 +65,7 @@ export default async function SystemPage() {
             <div className="mt-3 flex flex-wrap gap-2">
               <a href="https://vercel.com/dashboard" target="_blank" rel="noreferrer" className="btn btn-ghost !py-2 text-sm"><ExternalLink className="h-4 w-4" />Vercel</a>
               <a href={SQL} target="_blank" rel="noreferrer" className="btn btn-ghost !py-2 text-sm"><Database className="h-4 w-4" />Supabase SQL editor</a>
-              <a href="https://dashboard.vapi.ai" target="_blank" rel="noreferrer" className="btn btn-ghost !py-2 text-sm"><ExternalLink className="h-4 w-4" />Vapi</a>
+              <a href="https://elevenlabs.io/app/agents" target="_blank" rel="noreferrer" className="btn btn-ghost !py-2 text-sm"><ExternalLink className="h-4 w-4" />ElevenLabs</a>
             </div>
           </div>
         </div>

@@ -27,11 +27,11 @@ export default async function CallAgents({ params }: { params: Promise<{ slug: s
   ]);
   const agents = ((ag ?? []) as Record<string, unknown>[]).map((a) => ({
     purpose: "receptionist", knowledge: "", end_message: "", transfer_number: null, capture_lead: true, use_visa_check: true, ai_agent_id: null, goal: null,
-    ...a, voice: (a.voice as string) || "female-bn-1", temperature: Number(a.temperature ?? 0.4),
+    ...a, voice: (a.voice as string) && !String(a.voice).includes("-") ? (a.voice as string) : "EXAVITQu4vr4xnSDxMaL", temperature: Number(a.temperature ?? 0.4),
   })) as unknown as VoiceAgent[];
   const t = tel as Record<string, unknown> | null;
   const line: VoiceLine = t ? { status: String(t.status ?? "not_connected"), from_number: (t.from_number as string) ?? null, inbound_agent_id: (t.inbound_agent_id as string) ?? null, widget_agent_id: (t.widget_agent_id as string) ?? null, widget_enabled: !!t.widget_enabled } : null;
-  const status = { calls: !!(process.env.VAPI_API_KEY && process.env.VAPI_PHONE_NUMBER_ID), widget: !!process.env.VAPI_PUBLIC_KEY, webhook: !!process.env.SUPABASE_SECRET_KEY };
+  const status = { calls: !!(process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_PHONE_NUMBER_ID), widget: !!process.env.ELEVENLABS_API_KEY, webhook: !!process.env.SUPABASE_SECRET_KEY };
   return shell(
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3 animate-fade-up">

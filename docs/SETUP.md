@@ -21,24 +21,25 @@ Everything below is checked live in **Super admin → Setup & environment** (`/a
 |---|---|---|---|
 | Email codes | Resend / Brevo → SMTP, entered in Supabase → Auth → SMTP | `SMTP_CONFIGURED=1` | — |
 | TY AI | platform.openai.com → API keys | `OPENAI_API_KEY` | — |
-| Voice AI | dashboard.vapi.ai → API keys, Phone numbers | `VAPI_API_KEY`, `VAPI_PHONE_NUMBER_ID`, `VAPI_PUBLIC_KEY`, `VAPI_WEBHOOK_SECRET` | Vapi → Organization → Server URL = `https://<domain>/api/py/voice/webhook` (+ the same secret) |
+| Voice AI | elevenlabs.io (API key, Phone numbers, Webhooks) + a Vonage number with SIP trunking | `ELEVENLABS_API_KEY`, `ELEVENLABS_PHONE_NUMBER_ID`, `ELEVENLABS_WEBHOOK_SECRET`, `ELEVENLABS_TOOL_SECRET`, `ELEVENLABS_TTS_MODEL` | ElevenLabs post-call webhook = `https://<domain>/api/py/voice/webhook` (HMAC) |
 | Payments | SSLCommerz merchant panel | `SSLCZ_STORE_ID`, `SSLCZ_STORE_PASSWORD`, `SSLCZ_SANDBOX` | IPN URL = `https://<domain>/api/py/payments/sslcommerz/ipn` |
 | SMS | bulksmsbd.net | `SMS_API_KEY`, `SMS_SENDER_ID` | — |
 | Server key | Supabase → API keys → Secret | `SUPABASE_SECRET_KEY` | — |
 
-## 4. Voice AI end to end
-- **Agency side** (portal → Call center → Voice agent studio): pick a template (Receptionist, Lead follow-up, Payment reminder, File update, Visa info), choose language (Bangla / Banglish / English) and a Bangla voice, write the agency knowledge, add a transfer number, then **Test call** to their own phone. Choose who answers the phone line and the website voice button.
-- **Platform side** (admin → Voice AI): buy/import a number in Vapi, copy its *Phone number ID*, paste it on the agency's row → Connect. Inbound calls to that number are answered by the agency's chosen agent.
-- **During calls** the agent can save the caller as a CRM lead (staff get a notification), read the live visa checklist, and transfer to a human.
-- **After calls** the webhook writes status, duration, AI summary, transcript and recording into the Call log.
-- Campaigns: queue leads / clients with dues → **Start queued calls**.
+## 4. Voice AI end to end (ElevenLabs + Vonage)
+1. **Vonage:** buy a number and set up SIP trunking for it. Point inbound calls to `sip:sip.rtc.elevenlabs.io:5060;transport=tcp`. Note the Vonage SIP domain and the trunk username/password for outbound.
+2. **ElevenLabs → Agents → Phone numbers → Import number → SIP trunk:** enter the Vonage number, the outbound address (Vonage SIP domain) and the credentials. Copy the new *phone number id* → `ELEVENLABS_PHONE_NUMBER_ID` (platform default) or paste it on an agency's row in admin → Voice AI to give that agency its own number.
+3. **ElevenLabs → Agents → Settings → Webhooks:** add `https://<domain>/api/py/voice/webhook` with HMAC; enable transcription and call-initiation-failure events; copy the secret → `ELEVENLABS_WEBHOOK_SECRET`.
+4. Pick a TTS model that supports Bengali in ElevenLabs and set `ELEVENLABS_TTS_MODEL` (Bangla agents need it). For a Bangla voice, agencies can paste a voice id from the ElevenLabs Voice Library in the studio.
+5. **Agency side** (portal → Call center → Voice agent studio): pick a template, language and voice, write the agency knowledge, add a transfer number, **Save** (this creates/updates the ElevenLabs agent), then **Test call**. Choose who answers the phone line and the website voice button.
+6. During calls the agent saves callers as CRM leads (staff notified) and reads the live visa checklist. After calls the webhook writes status, duration, summary and transcript into the Call log. Campaigns: queue leads / clients with dues → **Start queued calls**.
 
 ## 5. How an agency's website connects to its portal
 1. **Built-in website** (portal → Website): edit, Publish. Lives at `https://<slug>.clickmarketingtools.com` (or `/portal/<slug>`). Its contact form, visa check and voice button already post into the portal.
 2. **Own website** (WordPress, Wix, any HTML): paste the snippets shown on the portal's Website page —
    - Lead form: `<script src="https://<domain>/embed/leads.js" data-key="API_KEY"></script>`
    - Visa check: `<script src="https://<domain>/embed/visa-check.js" data-slug="<slug>" async></script>`
-   - Voice AI button: `<script src="https://<domain>/embed/voice.js" data-slug="<slug>" defer></script>`
+   - Voice AI button (ElevenLabs widget): `<script src="https://<domain>/embed/voice.js" data-slug="<slug>" defer></script>`
 3. **API** (developers, Zapier, Facebook Lead Ads): `POST https://<domain>/api/py/public/leads` with header `X-API-Key` (keys: portal → Integrations).
 4. **Own domain for the built-in site**: CNAME `www` → `cname.vercel-dns.com`, then add the domain in Vercel (platform team).
 
