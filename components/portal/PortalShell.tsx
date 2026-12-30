@@ -1,9 +1,9 @@
 import {
-  Bell, Bot, Briefcase, CreditCard, Globe, Headset, History, Lock, Megaphone, Phone, PhoneCall, Plug, Store, User, Calculator, CheckSquare, FileText, Folder, Inbox, LayoutDashboard, LayoutGrid, Network, Percent, Plane,
+  Bell, Briefcase, Sparkles, CreditCard, Globe, Headset, History, Lock, Megaphone, Phone, PhoneCall, Plug, Store, User, Calculator, CheckSquare, FileText, Folder, Inbox, LayoutDashboard, LayoutGrid, Network, Percent, Plane,
   Receipt, Settings, Users, Wallet, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { Sparkles, AiWidget } from "@/components/portal/AiWidget";
+import { AiWidget } from "@/components/portal/AiWidget";
 import { SignOutButton } from "@/components/portal/SignOutButton";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { CLIENT_NAV, STAFF_NAV, type NavKey } from "@/lib/modules";
