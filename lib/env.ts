@@ -41,7 +41,7 @@ export const ENV_GROUPS: EnvGroup[] = [
     ] },
 ];
 
-export type EnvStatus = EnvGroup & { ready: boolean; missing: string[]; vars: (EnvVar & { set: boolean })[] };
+export type EnvStatus = Omit<EnvGroup, "vars"> & { ready: boolean; missing: string[]; vars: (EnvVar & { set: boolean })[] };
 
 export function envStatus(): EnvStatus[] {
   return ENV_GROUPS.map((g) => {
