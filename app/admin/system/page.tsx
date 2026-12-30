@@ -10,11 +10,11 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Setup & environment · Super admin" };
 
 const SQL = "https://supabase.com/dashboard/project/kyonfdjhulqeshteluzk/sql/new";
-const MIGRATIONS: { n: string; label: string; table: string; column?: string }[] = [
-  { n: "01–09", label: "Core, billing, websites, call center", table: "call_agents" },
-  { n: "10", label: "TY AI (skills & agents)", table: "ai_agents" },
-  { n: "11", label: "Visa check", table: "visa_assessments" },
-  { n: "12", label: "Voice AI pro", table: "call_agents", column: "purpose" },
+const MIGRATIONS: { n: string; label: string }[] = [
+  { n: "01–09", label: "Core, billing, websites, call center" },
+  { n: "10", label: "TY AI (skills & agents)" },
+  { n: "11", label: "Visa check" },
+  { n: "12", label: "Voice AI pro" },
 ];
 
 /** One screen that says whether the platform is ready to go live: database, every key, webhook URLs to paste, and the go-live steps. */
@@ -25,15 +25,18 @@ export default async function SystemPage() {
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
   const origin = process.env.PUBLIC_APP_URL || `https://${host}`;
   const groups = envStatus();
-  const db = await Promise.all(MIGRATIONS.map(async (m) => {
-    const { error } = await a.sb.from(m.table).select(m.column ?? "id", { head: true, count: "exact" }).limit(1);
-    return { ...m, ok: !error };
-  }));
+  const probes = await Promise.all([
+    a.sb.from("call_agents").select("id", { head: true, count: "exact" }),
+    a.sb.from("ai_agents").select("id", { head: true, count: "exact" }),
+    a.sb.from("visa_assessments").select("id", { head: true, count: "exact" }),
+    a.sb.from("call_agents").select("purpose", { head: true, count: "exact" }),
+  ]);
+  const db = MIGRATIONS.map((m, i) => ({ ...m, ok: !probes[i]?.error }));
   const readyGroups = groups.filter((g) => g.ready).length;
   const dbOk = db.filter((d) => d.ok).length;
   const score = Math.round(((readyGroups + dbOk) / (groups.length + db.length)) * 100);
   const hooks: [string, string, string][] = [
-    ["Vapi → Server URL (Org settings)", `${origin}/api/py/voice/webhook`, "Paste in dashboard.vapi.ai → Organization → Server URL; put VAPI_WEBHOOK_SECRET in “Server URL secret”."],
+    ["Vapi → Server URL (Org settings)", `${origin}/api/py/voice/webhook`, "Paste in dashboard.vapi.ai → Organization → Server URL; put VAPI_WEBHOOK_SECRET in Server URL secret."],
     ["SSLCommerz IPN URL", `${origin}/api/py/payments/sslcommerz/ipn`, "Paste in the SSLCommerz merchant panel → IPN settings."],
     ["Supabase Auth redirect", `${origin}/auth/callback`, "Add in Supabase → Auth → URL configuration → Redirect URLs (also https://*.<your-domain>/auth/callback)."],
     ["Lead API for any website", `${origin}/api/py/public/leads`, "POST with header X-API-Key (agencies create keys in Integrations)."],
